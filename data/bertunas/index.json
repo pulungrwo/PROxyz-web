@@ -1,10 +1,16 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1794438823261,
+  "generatedAt": 1796141740871,
   "totalProjects": 3,
-  "totalWeightKg": 0,
-  "totalHarvestCount": 0,
+  "totalWeightKg": 6,
+  "totalHarvestCount": 1,
   "commodities": [
+    {
+      "komoditas": "Cabai",
+      "weightKg": 6,
+      "harvestCount": 1,
+      "projectCount": 2
+    },
     {
       "komoditas": "A Basanti",
       "weightKg": 0,
@@ -46,12 +52,6 @@
       "weightKg": 0,
       "harvestCount": 0,
       "projectCount": 1
-    },
-    {
-      "komoditas": "Cabai",
-      "weightKg": 0,
-      "harvestCount": 0,
-      "projectCount": 2
     },
     {
       "komoditas": "Duku Palembang",
@@ -175,8 +175,8 @@
         {
           "id": "01",
           "komoditas": "Cabai",
-          "weightKg": 0,
-          "harvestCount": 0
+          "weightKg": 6,
+          "harvestCount": 1
         },
         {
           "id": "02",
@@ -185,9 +185,9 @@
           "harvestCount": 0
         }
       ],
-      "weightKg": 0,
-      "harvestCount": 0,
-      "updatedAt": 1794438823261
+      "weightKg": 6,
+      "harvestCount": 1,
+      "updatedAt": 1796141740871
     },
     {
       "id": "03",
