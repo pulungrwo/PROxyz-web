@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796213442615,
+  "generatedAt": 1796213571270,
   "id": "02",
   "nama": "Samping Rumah",
   "lokasi": "",
@@ -255,5 +255,5 @@
       "status": "pending"
     }
   ],
-  "updatedAt": 1796213442615
+  "updatedAt": 1796213571270
 }
