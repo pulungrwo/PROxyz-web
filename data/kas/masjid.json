@@ -5,12 +5,25 @@
   "status": "aktif",
   "saldo": {
     "awal": 0,
-    "masuk": 35143000,
+    "masuk": 35393000,
     "keluar": 32121000,
-    "akhir": 3022000
+    "akhir": 3272000
   },
-  "jumlahTransaksi": 203,
+  "jumlahTransaksi": 204,
   "transactions": [
+    {
+      "id": "masjid-261204-004",
+      "nomor": "204",
+      "tanggal": 1796390774000,
+      "jenis": "masuk",
+      "kategori": "donatur",
+      "kategoriNama": "Donatur",
+      "keterangan": "Hamba Allah",
+      "catatan": "",
+      "nominal": 250000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261204-003",
       "nomor": "203",
@@ -3046,5 +3059,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1796390698788
+  "updatedAt": 1796390775017
 }
