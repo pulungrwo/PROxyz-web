@@ -5,12 +5,38 @@
   "status": "aktif",
   "saldo": {
     "awal": 0,
-    "masuk": 35128000,
-    "keluar": 32071000,
-    "akhir": 3057000
+    "masuk": 35143000,
+    "keluar": 32096000,
+    "akhir": 3047000
   },
-  "jumlahTransaksi": 200,
+  "jumlahTransaksi": 202,
   "transactions": [
+    {
+      "id": "masjid-261204-002",
+      "nomor": "202",
+      "tanggal": 1796390674000,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 4 Desember 2026",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
+    {
+      "id": "masjid-261204-001",
+      "nomor": "201",
+      "tanggal": 1796390594000,
+      "jenis": "masuk",
+      "kategori": "infak",
+      "kategoriNama": "Infak",
+      "keterangan": "Infak Jumat",
+      "catatan": "",
+      "nominal": 15000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261127-001",
       "nomor": "200",
@@ -3007,5 +3033,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1795758748788
+  "updatedAt": 1796390675095
 }
