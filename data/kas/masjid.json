@@ -5,12 +5,25 @@
   "status": "aktif",
   "saldo": {
     "awal": 0,
-    "masuk": 35393000,
+    "masuk": 35408000,
     "keluar": 32121000,
-    "akhir": 3272000
+    "akhir": 3287000
   },
-  "jumlahTransaksi": 204,
+  "jumlahTransaksi": 205,
   "transactions": [
+    {
+      "id": "masjid-261211-001",
+      "nomor": "205",
+      "tanggal": 1796967874000,
+      "jenis": "masuk",
+      "kategori": "infak",
+      "kategoriNama": "Infak",
+      "keterangan": "Infak Jumat",
+      "catatan": "",
+      "nominal": 15000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261204-004",
       "nomor": "204",
@@ -3059,5 +3072,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1796390775017
+  "updatedAt": 1796967875242
 }
