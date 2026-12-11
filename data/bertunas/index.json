@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796988939247,
+  "generatedAt": 1796989006713,
   "totalProjects": 4,
-  "totalWeightKg": 391,
-  "totalHarvestCount": 6,
+  "totalWeightKg": 394,
+  "totalHarvestCount": 7,
   "commodities": [
     {
       "komoditas": "Timun",
@@ -16,6 +16,12 @@
       "weightKg": 43,
       "harvestCount": 5,
       "projectCount": 2
+    },
+    {
+      "komoditas": "cabai",
+      "weightKg": 3,
+      "harvestCount": 1,
+      "projectCount": 1
     },
     {
       "komoditas": "A Basanti",
@@ -55,12 +61,6 @@
     },
     {
       "komoditas": "Alpukat Aligator",
-      "weightKg": 0,
-      "harvestCount": 0,
-      "projectCount": 1
-    },
-    {
-      "komoditas": "cabai",
       "weightKg": 0,
       "harvestCount": 0,
       "projectCount": 1
@@ -339,13 +339,13 @@
         {
           "id": "02",
           "komoditas": "cabai",
-          "weightKg": 0,
-          "harvestCount": 0
+          "weightKg": 3,
+          "harvestCount": 1
         }
       ],
-      "weightKg": 348,
-      "harvestCount": 1,
-      "updatedAt": 1796988939247
+      "weightKg": 351,
+      "harvestCount": 2,
+      "updatedAt": 1796989006713
     }
   ]
 }
