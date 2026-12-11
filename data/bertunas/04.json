@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796988797183,
+  "generatedAt": 1796988862766,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -18,19 +18,28 @@
       "category": "hortikultura",
       "plantingDate": "",
       "status": "aktif",
-      "weightKg": 0,
-      "harvestCount": 0
+      "weightKg": 348,
+      "harvestCount": 1
     }
   ],
   "summary": {
-    "weightKg": 0,
-    "harvestCount": 0,
+    "weightKg": 348,
+    "harvestCount": 1,
     "activityCount": 0,
     "pendingScheduleCount": 0
   },
   "financeVisible": false,
-  "recentHarvest": [],
+  "recentHarvest": [
+    {
+      "date": "2026-03-20",
+      "cropId": "01",
+      "komoditas": "Timun",
+      "weightKg": 348,
+      "description": "panen timun",
+      "note": ""
+    }
+  ],
   "recentActivities": [],
   "schedules": [],
-  "updatedAt": 1796988797183
+  "updatedAt": 1796988862766
 }
