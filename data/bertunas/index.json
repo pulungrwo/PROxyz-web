@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989006713,
+  "generatedAt": 1796989099549,
   "totalProjects": 4,
   "totalWeightKg": 394,
   "totalHarvestCount": 7,
@@ -327,7 +327,7 @@
       "season": {
         "id": "01",
         "nama": "Musim 01",
-        "status": "aktif"
+        "status": "selesai"
       },
       "crops": [
         {
@@ -345,7 +345,7 @@
       ],
       "weightKg": 351,
       "harvestCount": 2,
-      "updatedAt": 1796989006713
+      "updatedAt": 1796989099549
     }
   ]
 }

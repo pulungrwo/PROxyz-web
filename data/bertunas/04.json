@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989006713,
+  "generatedAt": 1796989099549,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -8,7 +8,7 @@
   "season": {
     "id": "01",
     "nama": "Musim 01",
-    "status": "aktif"
+    "status": "selesai"
   },
   "activeCropId": "02",
   "crops": [
@@ -58,5 +58,5 @@
   ],
   "recentActivities": [],
   "schedules": [],
-  "updatedAt": 1796989006713
+  "updatedAt": 1796989099549
 }
