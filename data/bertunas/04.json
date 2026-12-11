@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989726296,
+  "generatedAt": 1796989851541,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -16,7 +16,7 @@
       "id": "01",
       "komoditas": "jagung",
       "category": "pangan",
-      "plantingDate": "",
+      "plantingDate": "2026-11-15",
       "status": "aktif",
       "weightKg": 0,
       "harvestCount": 0
@@ -32,5 +32,5 @@
   "recentHarvest": [],
   "recentActivities": [],
   "schedules": [],
-  "updatedAt": 1796989726296
+  "updatedAt": 1796989851541
 }
