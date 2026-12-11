@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796988862766,
+  "generatedAt": 1796988939247,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -10,7 +10,7 @@
     "nama": "Musim 01",
     "status": "aktif"
   },
-  "activeCropId": "01",
+  "activeCropId": "02",
   "crops": [
     {
       "id": "01",
@@ -20,6 +20,15 @@
       "status": "aktif",
       "weightKg": 348,
       "harvestCount": 1
+    },
+    {
+      "id": "02",
+      "komoditas": "cabai",
+      "category": "hortikultura",
+      "plantingDate": "",
+      "status": "aktif",
+      "weightKg": 0,
+      "harvestCount": 0
     }
   ],
   "summary": {
@@ -41,5 +50,5 @@
   ],
   "recentActivities": [],
   "schedules": [],
-  "updatedAt": 1796988862766
+  "updatedAt": 1796988939247
 }
