@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796990109449,
+  "generatedAt": 1797007132585,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -57,5 +57,5 @@
       "status": "pending"
     }
   ],
-  "updatedAt": 1796990109449
+  "updatedAt": 1797007132585
 }
