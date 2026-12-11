@@ -1,62 +1,36 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989099549,
+  "generatedAt": 1796989220134,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
   "luas": "2 rante",
   "season": {
-    "id": "01",
-    "nama": "Musim 01",
-    "status": "selesai"
+    "id": "02",
+    "nama": "Musim 02",
+    "status": "aktif"
   },
-  "activeCropId": "02",
+  "activeCropId": "01",
   "crops": [
     {
       "id": "01",
-      "komoditas": "Timun",
-      "category": "hortikultura",
+      "komoditas": "Singkong",
+      "category": "pangan",
       "plantingDate": "",
       "status": "aktif",
-      "weightKg": 348,
-      "harvestCount": 1
-    },
-    {
-      "id": "02",
-      "komoditas": "cabai",
-      "category": "hortikultura",
-      "plantingDate": "",
-      "status": "aktif",
-      "weightKg": 3,
-      "harvestCount": 1
+      "weightKg": 0,
+      "harvestCount": 0
     }
   ],
   "summary": {
-    "weightKg": 351,
-    "harvestCount": 2,
+    "weightKg": 0,
+    "harvestCount": 0,
     "activityCount": 0,
     "pendingScheduleCount": 0
   },
   "financeVisible": false,
-  "recentHarvest": [
-    {
-      "date": "2026-05-20",
-      "cropId": "02",
-      "komoditas": "cabai",
-      "weightKg": 3,
-      "description": "panen cabai",
-      "note": ""
-    },
-    {
-      "date": "2026-03-20",
-      "cropId": "01",
-      "komoditas": "Timun",
-      "weightKg": 348,
-      "description": "panen timun",
-      "note": ""
-    }
-  ],
+  "recentHarvest": [],
   "recentActivities": [],
   "schedules": [],
-  "updatedAt": 1796989099549
+  "updatedAt": 1796989220134
 }

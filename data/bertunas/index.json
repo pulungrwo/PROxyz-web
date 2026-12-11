@@ -1,27 +1,15 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989099549,
+  "generatedAt": 1796989220134,
   "totalProjects": 4,
-  "totalWeightKg": 394,
-  "totalHarvestCount": 7,
+  "totalWeightKg": 43,
+  "totalHarvestCount": 5,
   "commodities": [
-    {
-      "komoditas": "Timun",
-      "weightKg": 348,
-      "harvestCount": 1,
-      "projectCount": 2
-    },
     {
       "komoditas": "Cabai",
       "weightKg": 43,
       "harvestCount": 5,
       "projectCount": 2
-    },
-    {
-      "komoditas": "cabai",
-      "weightKg": 3,
-      "harvestCount": 1,
-      "projectCount": 1
     },
     {
       "komoditas": "A Basanti",
@@ -126,6 +114,12 @@
       "projectCount": 1
     },
     {
+      "komoditas": "Singkong",
+      "weightKg": 0,
+      "harvestCount": 0,
+      "projectCount": 1
+    },
+    {
       "komoditas": "Sirsak Madu",
       "weightKg": 0,
       "harvestCount": 0,
@@ -133,6 +127,12 @@
     },
     {
       "komoditas": "Srikaya Jumbo",
+      "weightKg": 0,
+      "harvestCount": 0,
+      "projectCount": 1
+    },
+    {
+      "komoditas": "Timun",
       "weightKg": 0,
       "harvestCount": 0,
       "projectCount": 1
@@ -325,27 +325,21 @@
       "lokasi": "",
       "luas": "2 rante",
       "season": {
-        "id": "01",
-        "nama": "Musim 01",
-        "status": "selesai"
+        "id": "02",
+        "nama": "Musim 02",
+        "status": "aktif"
       },
       "crops": [
         {
           "id": "01",
-          "komoditas": "Timun",
-          "weightKg": 348,
-          "harvestCount": 1
-        },
-        {
-          "id": "02",
-          "komoditas": "cabai",
-          "weightKg": 3,
-          "harvestCount": 1
+          "komoditas": "Singkong",
+          "weightKg": 0,
+          "harvestCount": 0
         }
       ],
-      "weightKg": 351,
-      "harvestCount": 2,
-      "updatedAt": 1796989099549
+      "weightKg": 0,
+      "harvestCount": 0,
+      "updatedAt": 1796989220134
     }
   ]
 }
