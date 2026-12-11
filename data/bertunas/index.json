@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989412805,
+  "generatedAt": 1796989726296,
   "totalProjects": 4,
   "totalWeightKg": 43,
   "totalHarvestCount": 5,
@@ -60,6 +60,12 @@
       "projectCount": 1
     },
     {
+      "komoditas": "jagung",
+      "weightKg": 0,
+      "harvestCount": 0,
+      "projectCount": 1
+    },
+    {
       "komoditas": "Jambu Dalhari",
       "weightKg": 0,
       "harvestCount": 0,
@@ -109,12 +115,6 @@
     },
     {
       "komoditas": "Rambutan Binjai",
-      "weightKg": 0,
-      "harvestCount": 0,
-      "projectCount": 1
-    },
-    {
-      "komoditas": "Singkong",
       "weightKg": 0,
       "harvestCount": 0,
       "projectCount": 1
@@ -325,21 +325,21 @@
       "lokasi": "",
       "luas": "2 rante",
       "season": {
-        "id": "02",
-        "nama": "Musim 02",
+        "id": "03",
+        "nama": "Musim 03",
         "status": "aktif"
       },
       "crops": [
         {
           "id": "01",
-          "komoditas": "Singkong",
+          "komoditas": "jagung",
           "weightKg": 0,
           "harvestCount": 0
         }
       ],
       "weightKg": 0,
       "harvestCount": 0,
-      "updatedAt": 1796989412805
+      "updatedAt": 1796989726296
     }
   ]
 }
