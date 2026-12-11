@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1796989851541,
+  "generatedAt": 1796990109449,
   "id": "04",
   "nama": "Masjid",
   "lokasi": "",
@@ -26,11 +26,36 @@
     "weightKg": 0,
     "harvestCount": 0,
     "activityCount": 0,
-    "pendingScheduleCount": 0
+    "pendingScheduleCount": 2
   },
   "financeVisible": false,
   "recentHarvest": [],
   "recentActivities": [],
-  "schedules": [],
-  "updatedAt": 1796989851541
+  "schedules": [
+    {
+      "nomor": 1,
+      "cropId": "01",
+      "komoditas": "jagung",
+      "category": "Persemaian",
+      "description": "beli bibit cabai",
+      "note": "",
+      "targetType": "hst",
+      "targetHst": 37,
+      "targetDate": "2026-12-22",
+      "status": "pending"
+    },
+    {
+      "nomor": 2,
+      "cropId": "01",
+      "komoditas": "jagung",
+      "category": "Persemaian",
+      "description": "semai cabe",
+      "note": "",
+      "targetType": "hst",
+      "targetHst": 45,
+      "targetDate": "2026-12-30",
+      "status": "pending"
+    }
+  ],
+  "updatedAt": 1796990109449
 }
