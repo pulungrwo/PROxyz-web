@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10231d">
+  <meta name="robots" content="noindex,follow">
+  <meta name="description" content="Demo tampilan portofolio Pulung Riswanto. Seluruh data pada halaman ini adalah data simulasi.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/assets/css/portfolio.css?v=2.0.0">
+  <title>Demo Produk Digital — Pulung Riswanto</title>
+</head>
+<body class="demo-page">
+  <header class="demo-header"><div class="demo-header-inner"><a class="brand" href="/"><span class="brand-mark">PR<span>.</span></span><span class="brand-name">Pulung Riswanto</span></a><a class="demo-back" href="/#karya">← Kembali ke portofolio</a></div></header>
+  <main class="demo-shell">
+    <div class="demo-alert"><span aria-hidden="true">ⓘ</span><div><strong>HALAMAN DEMO — BUKAN APLIKASI PRODUKSI</strong>Seluruh nama, angka, transaksi, dan aktivitas pada halaman ini adalah data contoh/fiktif untuk memperlihatkan rancangan antarmuka. Tidak terhubung ke database atau akun mana pun.</div></div>
+    <section class="demo-hero"><div><p class="eyebrow"><span class="status-dot"></span> PRODUCT PREVIEW / PORTFOLIO</p><h1 id="demo-title">Asisten SM · BUMDes</h1><p id="demo-subtitle">Contoh tampilan sistem operasional BUMDes Sawojajar Makmur.</p></div><span class="demo-badge">DATA SIMULASI</span></section>
+    <section class="demo-app" aria-label="Pratinjau aplikasi interaktif">
+      <aside class="demo-sidebar"><div class="demo-brand"><span class="demo-brand-mark" id="demo-mark">SM</span><div><strong id="demo-brand-title">Asisten SM</strong><small id="demo-brand-subtitle">BUMDes Sawojajar Makmur</small></div></div><nav class="demo-menu" id="demo-menu" aria-label="Menu demo"></nav></aside>
+      <div class="demo-main"><div class="demo-main-top"><strong id="panel-title">Ringkasan usaha</strong><span>Contoh periode · Desember 2026</span></div><div class="demo-kpis" id="demo-kpis"></div><div class="demo-content-grid"><section class="demo-panel"><h2 id="chart-title">Aktivitas periode ini</h2><div class="demo-chart" aria-label="Grafik ilustrasi"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="demo-footnote" id="chart-note">Grafik ilustrasi untuk menunjukkan bentuk penyajian informasi.</p></section><section class="demo-panel"><h2 id="list-title">Informasi terbaru</h2><div class="demo-list" id="demo-list"></div></section></div><section class="demo-panel" style="margin-top:13px"><h2 id="table-title">Contoh data</h2><div id="demo-table-wrap"></div></section><p class="demo-footnote">Pratinjau visual ini hanya untuk portofolio. Tidak ada perubahan data yang disimpan, tidak ada input operasional, dan angka tidak mewakili kondisi usaha sebenarnya.</p></div>
+    </section>
+  </main>
+  <footer class="demo-footer"><span>© <span id="year">2026</span> Pulung Riswanto · Product preview</span><a href="https://wa.me/6288971344131?text=Halo%20Pulung%2C%20saya%20ingin%20bertanya%20tentang%20demo%20portofolio%20Anda.">Diskusikan proyek ↗</a></footer>
+  <script>
+  (() => {
+    'use strict';
+    const demos = {
+      sm: {
+        title:'Asisten SM · BUMDes', subtitle:'Contoh tampilan ekosistem operasional BUMDes Sawojajar Makmur.', mark:'SM', brand:'Asisten SM', brandSub:'BUMDes Sawojajar Makmur',
+        tabs:[
+          {name:'Ringkasan',icon:'⌂',title:'Ringkasan usaha',kpis:[['Populasi ayam','1.250 ekor','Ilustrasi data'],['Telur terkumpul','985 butir','Ilustrasi data'],['Produksi hari ini','82% HDP','Ilustrasi data'],['Biaya produksi','Rp 530.833','Contoh estimasi']],listTitle:'Ringkasan operasional',items:[['Kandang aktif','3 kandang'],['Pakan digunakan','112 kg'],['Telur rusak','12 butir'],['Status pencatatan','Contoh lengkap']],tableTitle:'Aktivitas contoh',rows:[['Produksi harian','Kandang A','Tercatat'],['Perubahan populasi','Kandang B','Tercatat'],['Rekap biaya','Usaha ayam','Simulasi']]},
+          {name:'Produksi',icon:'◉',title:'Produksi ayam petelur',kpis:[['Telur terkumpul','985 butir','Contoh harian'],['Telur utuh','973 butir','Contoh harian'],['Telur rusak','12 butir','Contoh harian'],['Pakan diberikan','112 kg','Contoh harian']],listTitle:'Parameter produksi',items:[['Rata-rata berat','60 gram/butir'],['HDP','82%'],['Pencatatan','Per kandang'],['Bukti produksi','Ilustrasi']],tableTitle:'Produksi per kandang',rows:[['Kandang Wika','340 butir','Contoh'],['Kandang Wika 2','325 butir','Contoh'],['Kandang 3','320 butir','Contoh']]},
+          {name:'Populasi',icon:'♧',title:'Populasi ternak',kpis:[['Populasi saat ini','1.250 ekor','Contoh'],['Ayam masuk','25 ekor','Contoh periode'],['Kematian','4 ekor','Contoh periode'],['Afkir','8 ekor','Contoh periode']],listTitle:'Ringkasan populasi',items:[['Kandang aktif','3'],['Catatan mutasi','37'],['Periode','Desember 2026'],['Status','Data simulasi']],tableTitle:'Mutasi populasi contoh',rows:[['Masuk','25 ekor','Simulasi'],['Mati','4 ekor','Simulasi'],['Afkir','8 ekor','Simulasi']]},
+          {name:'Biaya',icon:'▤',title:'Biaya & analisis usaha',kpis:[['Biaya pakan','Rp 474.000','Contoh'],['Biaya operasional','Rp 56.833','Contoh'],['Total biaya','Rp 530.833','Contoh'],['HPP telur','Rp 540/butir','Contoh']],listTitle:'Komponen biaya',items:[['Pakan','Rp 474.000'],['Tenaga kerja','Rp 35.000'],['Listrik & air','Rp 21.833'],['Status periode','Simulasi']],tableTitle:'Analisis contoh',rows:[['Estimasi biaya','Rp 530.833','Simulasi'],['Harga jual contoh','Rp 2.000/butir','Simulasi'],['Selisih contoh','Bukan data nyata','Simulasi']]},
+          {name:'Keuangan',icon:'＄',title:'Keuangan BUMDes',kpis:[['Saldo contoh','Rp 32,4 jt','Ilustrasi'],['Pemasukan','Rp 12,7 jt','Ilustrasi'],['Pengeluaran','Rp 8,4 jt','Ilustrasi'],['Transaksi','46','Ilustrasi']],listTitle:'Ringkasan kas',items:[['Kas operasional','Rp 18,5 jt'],['Bank','Rp 13,9 jt'],['Belum lunas','Rp 1,2 jt'],['Periode','Desember 2026']],tableTitle:'Transaksi contoh',rows:[['Penjualan telur','+ Rp 2.400.000','Masuk'],['Pembelian pakan','− Rp 1.250.000','Keluar'],['Biaya listrik','− Rp 185.000','Keluar']]}
+        ]
+      },
+      proxyz:{title:'PROxyz · Automation',subtitle:'Contoh tampilan alur otomasi WhatsApp dan pengelolaan perintah.',mark:'PR',brand:'PROxyz',brandSub:'Digital workflow',tabs:[{name:'Ringkasan',icon:'⌂',title:'Ringkasan otomasi',kpis:[['Alur aktif','12','Contoh'],['Pesan diproses','1.284','Contoh'],['Notifikasi','86','Contoh'],['Status sistem','Online','Simulasi']],listTitle:'Komponen sistem',items:[['WhatsApp workflow','Aktif'],['Command router','Aktif'],['Notifikasi grup','Aktif'],['Log aktivitas','Tersedia']],tableTitle:'Aktivitas contoh',rows:[['Perintah masuk','Grup demo','Selesai'],['Notifikasi','Grup demo','Terkirim'],['Rekap otomatis','Jadwal demo','Selesai']]},{name:'Otomasi',icon:'⌘',title:'Alur otomasi',kpis:[['Workflow','12','Contoh'],['Trigger','8','Contoh'],['Integrasi','5','Contoh'],['Antrian','3','Contoh']],listTitle:'Alur contoh',items:[['Pesan masuk','Diproses'],['Validasi perintah','Berhasil'],['Kirim respons','Simulasi']],tableTitle:'Log ilustrasi',rows:[['Input pesan','10:15','Selesai'],['Validasi','10:15','Selesai'],['Respons','10:15','Simulasi']]}]},
+      kas:{title:'Multi Kas · Dashboard',subtitle:'Contoh dashboard ringkasan kas dan transaksi.',mark:'MK',brand:'Multi Kas',brandSub:'Financial dashboard',tabs:[{name:'Ringkasan',icon:'⌂',title:'Ringkasan keuangan',kpis:[['Saldo kas','Rp 24,8 jt','Contoh'],['Pemasukan','Rp 8,6 jt','Contoh'],['Pengeluaran','Rp 5,2 jt','Contoh'],['Transaksi','38','Contoh']],listTitle:'Ringkasan akun',items:[['Kas utama','Rp 14,2 jt'],['Kas unit A','Rp 6,3 jt'],['Kas unit B','Rp 4,3 jt']],tableTitle:'Transaksi ilustrasi',rows:[['Penjualan','+ Rp 1.250.000','Masuk'],['Belanja operasional','− Rp 425.000','Keluar'],['Setoran unit','+ Rp 800.000','Masuk']]},{name:'Transaksi',icon:'↕',title:'Riwayat transaksi',kpis:[['Transaksi','38','Contoh'],['Masuk','21','Contoh'],['Keluar','17','Contoh'],['Periode','Des 2026','Demo']],listTitle:'Kategori',items:[['Operasional','12'],['Penjualan','15'],['Lainnya','11']],tableTitle:'Contoh riwayat',rows:[['Penjualan','+ Rp 1.250.000','Masuk'],['Bahan baku','− Rp 425.000','Keluar'],['Setoran','+ Rp 800.000','Masuk']]}]},
+      bertunas:{title:'Bertunas · Pertanian',subtitle:'Contoh dashboard aktivitas budidaya dan pencatatan lahan.',mark:'BT',brand:'Bertunas',brandSub:'Agriculture dashboard',tabs:[{name:'Ringkasan',icon:'⌂',title:'Ringkasan budidaya',kpis:[['Lahan aktif','4 petak','Contoh'],['Komoditas','6 jenis','Contoh'],['Aktivitas','18','Contoh'],['Panen estimasi','320 kg','Simulasi']],listTitle:'Kondisi lahan',items:[['Petak A','Timun'],['Petak B','Cabai'],['Petak C','Tomat'],['Petak D','Terong']],tableTitle:'Aktivitas contoh',rows:[['Pemupukan','Petak A','Selesai'],['Penyiraman','Petak B','Terjadwal'],['Pengamatan','Petak C','Selesai']]},{name:'Komoditas',icon:'♧',title:'Komoditas tanaman',kpis:[['Komoditas','6 jenis','Contoh'],['Lahan','4 petak','Contoh'],['Masa tanam','3 fase','Contoh'],['Jadwal','8','Contoh']],listTitle:'Tanaman contoh',items:[['Timun','Petak A'],['Cabai rawit','Petak B'],['Tomat','Petak C']],tableTitle:'Jadwal ilustrasi',rows:[['Pemupukan','Petak A','Terjadwal'],['Pengendalian hama','Petak B','Terjadwal'],['Panen','Petak D','Estimasi']]}]},
+      galeri:{title:'Galeri Dokumentasi',subtitle:'Contoh halaman kurasi dokumentasi dan koleksi media.',mark:'GL',brand:'Galeri',brandSub:'Media documentation',tabs:[{name:'Koleksi',icon:'▦',title:'Koleksi dokumentasi',kpis:[['Album','8','Contoh'],['Foto','124','Contoh'],['Kategori','5','Contoh'],['Dibagikan','12','Contoh']],listTitle:'Kategori contoh',items:[['Kegiatan','32 foto'],['Produk','28 foto'],['Lapangan','41 foto'],['Dokumentasi','23 foto']],tableTitle:'Album ilustrasi',rows:[['Kegiatan komunitas','12 item','Contoh'],['Aktivitas usaha','18 item','Contoh'],['Dokumentasi lapangan','24 item','Contoh']]}]}
+    };
+    const key = new URLSearchParams(location.search).get('app') || 'sm';
+    const app = demos[key] || demos.sm;
+    document.title = app.title + ' — Demo Portofolio';
+    document.getElementById('demo-title').textContent = app.title;
+    document.getElementById('demo-subtitle').textContent = app.subtitle;
+    document.getElementById('demo-mark').textContent = app.mark;
+    document.getElementById('demo-brand-title').textContent = app.brand;
+    document.getElementById('demo-brand-subtitle').textContent = app.brandSub;
+    document.getElementById('year').textContent = String(new Date().getFullYear());
+    const menu=document.getElementById('demo-menu');
+    const paint=(tab,index)=>{
+      document.getElementById('panel-title').textContent=tab.title;
+      document.getElementById('chart-title').textContent='Aktivitas · '+tab.name;
+      document.getElementById('chart-note').textContent='Grafik visual ilustrasi untuk '+app.brand+'. Seluruh angka bersifat fiktif.';
+      document.getElementById('list-title').textContent=tab.listTitle;
+      document.getElementById('table-title').textContent=tab.tableTitle;
+      document.getElementById('demo-kpis').innerHTML=tab.kpis.map(k=>`<article class="demo-kpi"><small>${k[0]}</small><strong>${k[1]}</strong><em>${k[2]}</em></article>`).join('');
+      document.getElementById('demo-list').innerHTML=tab.items.map(x=>`<div class="demo-list-row"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+      document.getElementById('demo-table-wrap').innerHTML=`<table class="demo-table"><thead><tr><th>Nama</th><th>Detail</th><th>Status</th></tr></thead><tbody>${tab.rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="demo-state">${r[2]}</span></td></tr>`).join('')}</tbody></table>`;
+      menu.querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+    };
+    app.tabs.forEach((tab,index)=>{
+      const button=document.createElement('button');button.type='button';button.className='demo-tab';button.setAttribute('aria-pressed',String(index===0));button.innerHTML=`<span>${tab.icon}</span>${tab.name}`;button.addEventListener('click',()=>paint(tab,index));menu.append(button);
+    });
+    paint(app.tabs[0],0);
+  })();
+  </script>
+</body>
+</html>
