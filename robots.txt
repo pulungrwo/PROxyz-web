@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /data/
+Disallow: /kas/
+Sitemap: https://pulungriswanto.my.id/sitemap.xml
