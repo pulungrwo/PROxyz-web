@@ -6,11 +6,24 @@
   "saldo": {
     "awal": 0,
     "masuk": 35408000,
-    "keluar": 32121000,
-    "akhir": 3287000
+    "keluar": 32201000,
+    "akhir": 3207000
   },
-  "jumlahTransaksi": 205,
+  "jumlahTransaksi": 206,
   "transactions": [
+    {
+      "id": "masjid-261213-001",
+      "nomor": "206",
+      "tanggal": 1797168355000,
+      "jenis": "keluar",
+      "kategori": "pemeliharaan & perbaikan",
+      "kategoriNama": "Pemeliharaan & Perbaikan",
+      "keterangan": "Obat Rumput",
+      "catatan": "",
+      "nominal": 80000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261211-001",
       "nomor": "205",
@@ -3072,5 +3085,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1796967875242
+  "updatedAt": 1797341156196
 }
