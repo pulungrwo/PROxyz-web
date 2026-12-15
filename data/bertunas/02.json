@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1797078988200,
+  "generatedAt": 1797341529307,
   "id": "02",
   "nama": "Samping Rumah",
   "lokasi": "",
@@ -18,8 +18,8 @@
       "category": "hortikultura",
       "plantingDate": "2026-09-27",
       "status": "aktif",
-      "weightKg": 55,
-      "harvestCount": 7
+      "weightKg": 59,
+      "harvestCount": 8
     },
     {
       "id": "02",
@@ -32,13 +32,21 @@
     }
   ],
   "summary": {
-    "weightKg": 55,
-    "harvestCount": 7,
+    "weightKg": 59,
+    "harvestCount": 8,
     "activityCount": 19,
     "pendingScheduleCount": 2
   },
   "financeVisible": false,
   "recentHarvest": [
+    {
+      "date": "2026-12-13",
+      "cropId": "01",
+      "komoditas": "Cabai",
+      "weightKg": 4,
+      "description": "Panen",
+      "note": ""
+    },
     {
       "date": "2026-12-12",
       "cropId": "01",
@@ -295,5 +303,5 @@
       "status": "pending"
     }
   ],
-  "updatedAt": 1797078988200
+  "updatedAt": 1797341529307
 }
