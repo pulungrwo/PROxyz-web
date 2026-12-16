@@ -1,6 +1,6 @@
 {
-  "version": "1.5.48",
-  "updatedAt": "2026-12-16T22:30:00+07:00",
+  "version": "1.5.49",
+  "updatedAt": "2026-12-16T23:35:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -247,6 +247,8 @@
     "bertunas-report-print-pdf-v1547",
     "bertunas-crop-safe-delete-v1.5.48",
     "bertunas-input-scope-fix",
-    "bertunas-harvest-decimal-comma"
+    "bertunas-harvest-decimal-comma",
+    "admin-session-retry-without-logout",
+    "bertunas-native-dialog-dismiss"
   ]
 }

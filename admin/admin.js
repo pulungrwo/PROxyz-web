@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.48";
+  const ADMIN_BUILD = "1.5.49";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -457,23 +457,48 @@
   }
 
   async function bootstrapSession() {
+    const retryButton = $("auth-retry");
+    if (retryButton) retryButton.disabled = true;
     try {
       const data = await api("/api/me");
       me = data.user;
+      if (retryButton) retryButton.hidden = true;
+      setStatus($("auth-status"));
       renderMe();
+      return true;
     } catch (error) {
-      if (error?.status !== 403) clearSession();
-      else {
-        me = null;
-        $("login-view").hidden = false;
-        $("app-view").hidden = true;
-      }
-
-      if (!challengeId) {
-        setStatus($("auth-status"), "Buka WhatsApp, kirim Login ke bot, lalu ketuk link yang dibalas.");
+      const status = Number(error?.status || 0);
+      if (status === 401) {
+        // Hanya 401 yang berarti token sesi benar-benar tidak berlaku.
+        // Gangguan jaringan/5xx saat PM2 atau tunnel sedang pulih tidak boleh
+        // mengubah sesi aktif menjadi layar login.
+        clearSession();
+        if (retryButton) retryButton.hidden = true;
+        setStatus($("auth-status"), "Sesi Admin sudah berakhir atau tidak valid. Silakan masuk kembali.", "error");
+      } else if (status === 403) {
+        // Sesi valid tetapi akun tidak mempunyai izin Admin Web.
+        if (!me) {
+          $("login-view").hidden = false;
+          $("app-view").hidden = true;
+        }
+        if (retryButton) retryButton.hidden = true;
+        setStatus($("auth-status"), "Sesi dikenali, tetapi nomor WhatsApp ini belum memiliki hak akses Admin Web. Hubungi Owner.", "error");
       } else {
-        setStatus($("auth-status"), error?.message || "Sesi Admin belum tersedia.", "error");
+        // Network error, gateway 502/503/504, atau gangguan server sementara.
+        // Pertahankan tampilan aplikasi bila sesi sebelumnya sudah dikenali.
+        if (me) {
+          $("login-view").hidden = true;
+          $("app-view").hidden = false;
+        } else {
+          $("login-view").hidden = false;
+          $("app-view").hidden = true;
+        }
+        if (retryButton) retryButton.hidden = false;
+        setStatus($("auth-status"), "Server/API sedang belum terjangkau. Sesi login tidak dihapus. Tunggu koneksi pulih, lalu tekan Coba sambungkan lagi sebelum meminta OTP baru.", "error");
       }
+      return false;
+    } finally {
+      if (retryButton) retryButton.disabled = false;
     }
   }
 
@@ -4891,6 +4916,7 @@ ${row.label}`))return;
     try { if (!challengeId) throw new Error("Kirim kode OTP terlebih dahulu."); await api("/api/auth/verify", { method: "POST", body: JSON.stringify({ challengeId, code: $("otp").value }) }); clearOtpChallenge(); setStatus($("auth-status")); await bootstrapSession(); } catch (error) { if (/kedaluwarsa|tidak ditemukan|berakhir/i.test(error.message)) clearOtpChallenge(); setStatus($("auth-status"), error.message, "error"); }
   });
   $("change-phone").addEventListener("click", () => { clearOtpChallenge(); setStatus($("auth-status")); });
+  $("auth-retry")?.addEventListener("click", () => bootstrapSession());
   $("logout").addEventListener("click", async () => { try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch (_) {} clearSession(); });
   // Kompetisi events
   $("competition-select").addEventListener("change",()=>loadCompetition($("competition-select").value).catch(showError));
@@ -5208,6 +5234,7 @@ ${row.label}`))return;
   }
 
   async function submitBtManage(event) {
+    if (event.submitter?.hasAttribute("data-dialog-dismiss")) return;
     event.preventDefault();
     if (!btManageState || !activeBertunas) return;
     const { type, row } = btManageState;
@@ -5708,11 +5735,24 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("bt-fab").onclick=()=>$("bt-fab-menu").hidden=!$("bt-fab-menu").hidden;document.querySelectorAll("[data-bt-create]").forEach(b=>b.onclick=()=>{$("bt-fab-menu").hidden=true;openBtCreate(b.dataset.btCreate);});
   $("bt-set-planting").onclick=async()=>{if(btIsAllCrops())return alert("Pilih satu tanaman terlebih dahulu.");const d=prompt("Tanggal tanam (YYYY-MM-DD):",btCurrentCrop()?.plantingDate||todayJakarta());if(d){await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanam`,{method:"POST",body:JSON.stringify({seasonId:btSelectedSeason(),cropId:btCropScope,date:d})});await reloadBertunasForContext();}};
   $("bt-close-dialog").addEventListener("click", () => $("bt-dialog").close());
+  // Penutupan native melalui formmethod=dialog tetap menjadi jalur utama;
+  // listener capture ini menjadi fallback jika browser mengirim event klik tanpa submit.
+  document.addEventListener("click", event => {
+    const control = event.target?.closest?.("#bt-close-dialog, #bt-manage-close, #bt-manage-cancel");
+    if (!control) return;
+    const dialog = control.closest("dialog");
+    if (!dialog?.open) return;
+    event.preventDefault();
+    dialog.close();
+  }, true);
+  $("bt-dialog").addEventListener("close", () => { btFormState = null; });
+  $("bt-manage-dialog").addEventListener("close", () => { btManageState = null; });
   document.querySelectorAll(".subtab[data-bt-tab]").forEach(el => el.addEventListener("click", () => {
     document.querySelectorAll(".subtab[data-bt-tab]").forEach(x => x.classList.toggle("active", x === el));
     for(const name of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+name+"-panel").hidden=name!==el.dataset.btTab;if(el.dataset.btTab==="laporan")renderBtReport().catch(showError);if(el.dataset.btTab==="tunas")renderBtTunas().catch(showError);if(el.dataset.btTab==="pengaturan")renderBtSettings().catch(showError);
   }));
   $("bt-form").addEventListener("submit", async event => {
+    if (event.submitter?.hasAttribute("data-dialog-dismiss")) return;
     event.preventDefault(); if (!btFormState) return; setStatus($("bt-form-status"), "Menyimpan…");
     try {
       if (btFormState.mode === "create") {

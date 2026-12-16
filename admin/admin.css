@@ -2715,3 +2715,10 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 @media print{
   #bertunas-view .bt-report-actions{display:none!important}
 }
+
+
+/* Admin 1.5.49: retry sesi tanpa login ulang saat API restart + tombol tutup dialog Bertunas */
+.auth-retry{margin-top:10px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:9px}
+.auth-retry[hidden]{display:none!important}
+#bt-dialog .section-head .icon-button,#bt-manage-dialog .section-head .icon-button{position:relative;z-index:8;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}
+#bt-manage-dialog .bt-manage-actions button{min-height:42px;touch-action:manipulation}
