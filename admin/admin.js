@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.47";
+  const ADMIN_BUILD = "1.5.48";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -2103,7 +2103,15 @@
       archive.textContent = crop.status === "arsip" ? "Pulihkan" : "Arsipkan";
       archive.disabled = btCurrentSeason()?.status === "selesai";
       archive.addEventListener("click", () => archiveBtCrop(crop));
-      actions.append(edit, archive); wrapper.appendChild(actions);
+      actions.append(edit, archive);
+      if (btDetail.role === "owner") {
+        const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger-soft compact"; remove.textContent = "Hapus";
+        remove.disabled = btCurrentSeason()?.status === "selesai";
+        remove.title = "Hapus permanen hanya jika tanaman belum memiliki riwayat";
+        remove.addEventListener("click", () => deleteBtCrop(crop));
+        actions.appendChild(remove);
+      }
+      wrapper.appendChild(actions);
     }
     return wrapper;
   }
@@ -2246,16 +2254,54 @@
 
   function btMoneyPlus(name){const i=$("bt-field-"+name);if(!i)return;const r=document.createElement("div");r.className="bt-money-row";i.parentNode.insertBefore(r,i);r.appendChild(i);const b=document.createElement("button");b.type="button";b.className="ghost";b.textContent="+000";b.onclick=()=>{const d=String(i.value||"").replace(/\D/g,"");i.value=d?String(Number(d)*1000):"1000";};r.appendChild(b);}
 
+  function btActiveCrops() {
+    return (btCurrentSeason()?.crops || []).filter(crop => !["arsip", "selesai", "nonaktif"].includes(String(crop.status || "aktif")));
+  }
+
   function btTargetCropOptions(type) {
-    const crops = btCurrentSeason()?.crops || [];
-    const rows = crops.map(crop => ({ value: crop.id, label: `${crop.komoditas} · Tanaman ${crop.id}` })); rows.unshift({value:"__all__",label:"Semua tanaman"});
-    if (type === "expense") rows.unshift({ value: "__shared__", label: "Umum / Lahan · biaya bersama" });
+    const crops = btActiveCrops();
+    const rows = crops.map(crop => ({ value: crop.id, label: `${crop.komoditas} · Tanaman ${crop.id}` }));
+    if (type === "expense") rows.unshift({ value: "__shared__", label: "Semua tanaman · biaya bersama" });
+    else if (["activity", "schedule"].includes(type)) rows.unshift({ value: "__all__", label: "Semua tanaman" });
+    else if (type === "harvest") rows.unshift({ value: "", label: "Pilih satu tanaman" });
     return rows;
   }
 
+  function btDefaultTargetCrop(type) {
+    const selected = btCurrentCrop();
+    const selectedIsActive = selected && !["arsip", "selesai", "nonaktif"].includes(String(selected.status || "aktif"));
+    if (selectedIsActive) return selected.id;
+    if (type === "expense") return "__shared__";
+    if (["activity", "schedule"].includes(type)) return "__all__";
+    return "";
+  }
+
+  function btResolveTargetCrop(type, target) {
+    const crops = btActiveCrops();
+    const crop = crops.find(row => String(row.id) === String(target));
+    if (type === "expense") {
+      if (target === "__shared__") return { cropId: "", shared: true };
+      if (!crop) throw new Error("Pilih tanaman atau Semua tanaman · biaya bersama.");
+      return { cropId: crop.id, shared: false };
+    }
+    if (type === "harvest") {
+      if (!crop) throw new Error("Panen harus dicatat untuk satu tanaman tertentu. Pilih tanaman terlebih dahulu.");
+      return { cropId: crop.id, shared: false };
+    }
+    if (["activity", "schedule"].includes(type)) {
+      if (target === "__all__") {
+        if (!crops.length) throw new Error("Belum ada tanaman aktif untuk menerima data ini.");
+        return { cropId: "", allCrops: true };
+      }
+      if (!crop) throw new Error("Pilih satu tanaman atau Semua tanaman.");
+      return { cropId: crop.id, allCrops: false };
+    }
+    throw new Error("Jenis input tanaman tidak dikenal.");
+  }
+
   function openBtCreate(type) {
-    const crops = btCurrentSeason()?.crops || [];
-    if (btIsAllCrops() && type !== "expense" && !crops.length) return alert("Belum ada tanaman untuk mencatat data ini.");
+    const crops = btActiveCrops();
+    if (!crops.length && type !== "expense") return alert("Belum ada tanaman aktif untuk mencatat data ini.");
     btFormState = { mode: "create", type };
     const fields = $("bt-fields"); fields.replaceChildren();
     const catsA = btDetail.activityCategories || [];
@@ -2263,9 +2309,28 @@
     const add = (...nodes) => nodes.forEach(node => fields.appendChild(node));
     add(fieldHtml("targetCrop","Tanaman","select",btTargetCropOptions(type)));
     if (type === "expense") { $("bt-form-title").textContent = "Tambah biaya"; add(fieldHtml("amount","Nominal","number"), fieldHtml("category","Kategori","select",catsE), fieldHtml("description","Keterangan"), fieldHtml("note","Catatan","textarea"), fieldHtml("date","Tanggal","date")); }
-    if (type === "harvest") { $("bt-form-title").textContent = "Tambah panen"; add(fieldHtml("weight","Berat (kg)","number"), fieldHtml("amount","Total penjualan","number"), fieldHtml("description","Keterangan"), fieldHtml("note","Catatan","textarea"), fieldHtml("date","Tanggal","date")); }
+    if (type === "harvest") {
+      $("bt-form-title").textContent = "Tambah panen";
+      const weightField = fieldHtml("weight", "Berat (kg)", "text");
+      const weightInput = weightField.querySelector("input");
+      weightInput.inputMode = "decimal";
+      weightInput.placeholder = "Contoh: 20,6";
+      weightInput.autocomplete = "off";
+      weightInput.required = true;
+      weightInput.maxLength = 16;
+      const weightHint = document.createElement("small");
+      weightHint.className = "muted";
+      weightHint.textContent = "Gunakan koma atau titik untuk desimal, misalnya 20,6.";
+      weightField.appendChild(weightHint);
+      add(weightField, fieldHtml("amount","Total penjualan","number"), fieldHtml("description","Keterangan"), fieldHtml("note","Catatan","textarea"), fieldHtml("date","Tanggal","date"));
+    }
     if (type === "activity") { $("bt-form-title").textContent = "Tambah aktivitas"; add(fieldHtml("category","Kategori","select",catsA), fieldHtml("description","Kegiatan"), fieldHtml("note","Catatan","textarea"), fieldHtml("date","Tanggal","date"), fieldHtml("expenseRef","Nomor biaya terkait (opsional)")); }
     if (type === "schedule") { $("bt-form-title").textContent = "Tambah jadwal"; add(fieldHtml("category","Kategori","select",catsA), fieldHtml("description","Kegiatan"), fieldHtml("target","Target (contoh: 14 HST / 30-08-2026)"), fieldHtml("note","Catatan","textarea")); }
+    const targetSelect = $("bt-field-targetCrop");
+    if (targetSelect) {
+      targetSelect.value = btDefaultTargetCrop(type);
+      if (type === "harvest") targetSelect.required = true;
+    }
     const date = $("bt-field-date"); if (date) date.value = todayJakarta(); if(type==="expense"||type==="harvest")btMoneyPlus("amount");
     $("bt-form-mode").textContent = btScopeLabel(); setStatus($("bt-form-status")); $("bt-dialog").showModal();
   }
@@ -5183,6 +5248,23 @@ ${row.label}`))return;
     } catch (error) { setStatus($("bt-manage-status"), error.message || "Perubahan gagal disimpan.", "error"); }
   }
 
+  async function deleteBtCrop(crop) {
+    const name = crop?.komoditas || `Tanaman ${crop?.id || ""}`;
+    if (!confirm(`Hapus permanen ${name}?
+
+Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, anggaran, atau riwayat penyelesaian. Jika sudah memiliki riwayat, gunakan Arsipkan agar laporan lama tetap utuh.`)) return;
+    try {
+      await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanaman/${encodeURIComponent(crop.id)}`, {
+        method: "DELETE",
+        body: JSON.stringify({ seasonId: btSelectedSeason() })
+      });
+      if (btCropScope === crop.id) btCropScope = BT_ALL_CROPS;
+      await reloadBertunasForContext();
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   async function archiveBtCrop(crop) {
     const archive = crop.status !== "arsip";
     const message = archive
@@ -5634,19 +5716,33 @@ ${row.label}`))return;
     event.preventDefault(); if (!btFormState) return; setStatus($("bt-form-status"), "Menyimpan…");
     try {
       if (btFormState.mode === "create") {
-        const body = { seasonId: btSelectedSeason(), cropId: btIsAllCrops() ? "" : btCropScope };
-        if (btIsAllCrops()) {
-          const target = $("bt-field-targetCrop")?.value || "";
-          if (target === "__shared__") { body.cropId = ""; body.shared = true; }
-          else { body.cropId = target; body.shared = false; }
-        } else { const target=$("bt-field-targetCrop")?.value||btCropScope; body.cropId=target==="__all__"?"":target; body.allCrops=target==="__all__"; body.shared=btFormState.type==="expense"&&target==="__all__"; }
+        const body = { seasonId: btSelectedSeason() };
+        const type = btFormState.type;
+        const target = $("bt-field-targetCrop")?.value ?? "";
         document.querySelectorAll("#bt-fields [data-name]").forEach(el => {
           if (el.dataset.name === "targetCrop") return;
-          body[el.dataset.name] = el.type === "number" ? Number(el.value) : el.value.trim();
+          if (el.dataset.name === "weight") {
+            const raw = el.value.trim();
+            if (!/^\d+(?:[.,]\d+)?$/.test(raw)) throw new Error("Berat tidak valid. Gunakan angka desimal seperti 20,6 kg.");
+            body.weight = raw;
+          } else {
+            body[el.dataset.name] = el.type === "number" ? Number(el.value) : el.value.trim();
+          }
         });
-        if (btFormState.type !== "expense") delete body.shared;
-        if(body.allCrops&&btFormState.type==="harvest")throw new Error("Panen harus dipilih per tanaman agar hasil tidak terduplikasi."); if(body.allCrops&&["activity","schedule"].includes(btFormState.type)){const ep=btFormState.type==="activity"?"aktivitas":"jadwal";for(const c of btCurrentSeason()?.crops||[]){const one={...body,cropId:c.id};delete one.allCrops;await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/${ep}`,{method:"POST",body:JSON.stringify(one)});}$("bt-dialog").close();await reloadBertunasForContext();return;} if (["harvest","activity","schedule"].includes(btFormState.type) && !body.cropId) throw new Error("Pilih tanaman terlebih dahulu.");
-        const endpoint = btFormState.type === "expense" ? "biaya" : btFormState.type === "harvest" ? "panen" : btFormState.type === "activity" ? "aktivitas" : "jadwal";
+        Object.assign(body, btResolveTargetCrop(type, target));
+        if (body.allCrops && ["activity", "schedule"].includes(type)) {
+          const endpoint = type === "activity" ? "aktivitas" : "jadwal";
+          for (const crop of btActiveCrops()) {
+            const one = { ...body, cropId: crop.id };
+            delete one.allCrops;
+            await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/${endpoint}`, { method: "POST", body: JSON.stringify(one) });
+          }
+          $("bt-dialog").close();
+          await reloadBertunasForContext();
+          return;
+        }
+        delete body.allCrops;
+        const endpoint = type === "expense" ? "biaya" : type === "harvest" ? "panen" : type === "activity" ? "aktivitas" : "jadwal";
         await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/${endpoint}`, { method: "POST", body: JSON.stringify(body) });
       } else {
         const field = $("bt-field-editField").value;
