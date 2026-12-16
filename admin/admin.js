@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.49";
+  const ADMIN_BUILD = "1.5.50";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -82,6 +82,8 @@
   let btTunasData = null;
   let btBudgets = [];
   let btManageState = null;
+  let activeBtTab = "aktivitas";
+  let sessionRecoveryMode = false;
 
   // Galeri
   let activeGallery = "";
@@ -456,12 +458,32 @@
     return true;
   }
 
+  function setAdminAuthMode(mode) {
+    const panel = document.querySelector(".auth-panel");
+    const phoneForm = $("phone-form");
+    const otpForm = $("otp-form");
+    const waAlternative = document.querySelector(".auth-wa-alternative");
+    const retryButton = $("auth-retry");
+    const reconnecting = mode === "reconnecting";
+    const denied = mode === "denied";
+    panel?.classList.toggle("is-reconnecting", reconnecting || denied);
+    if (phoneForm) phoneForm.hidden = reconnecting || denied;
+    if (otpForm) otpForm.hidden = reconnecting || denied;
+    if (waAlternative) waAlternative.hidden = reconnecting || denied;
+    if (retryButton) retryButton.hidden = mode === "login";
+    if (retryButton) retryButton.innerHTML = reconnecting
+      ? '<i class="fa-solid fa-rotate-right"></i><span>Sambungkan ulang</span>'
+      : '<i class="fa-solid fa-rotate-right"></i><span>Coba lagi</span>';
+  }
+
   async function bootstrapSession() {
     const retryButton = $("auth-retry");
     if (retryButton) retryButton.disabled = true;
     try {
       const data = await api("/api/me");
       me = data.user;
+      sessionRecoveryMode = false;
+      setAdminAuthMode("login");
       if (retryButton) retryButton.hidden = true;
       setStatus($("auth-status"));
       renderMe();
@@ -469,32 +491,32 @@
     } catch (error) {
       const status = Number(error?.status || 0);
       if (status === 401) {
-        // Hanya 401 yang berarti token sesi benar-benar tidak berlaku.
-        // Gangguan jaringan/5xx saat PM2 atau tunnel sedang pulih tidak boleh
-        // mengubah sesi aktif menjadi layar login.
+        // Hanya 401 dari server yang menjadi dasar meminta autentikasi ulang.
+        sessionRecoveryMode = false;
         clearSession();
+        setAdminAuthMode("login");
         if (retryButton) retryButton.hidden = true;
-        setStatus($("auth-status"), "Sesi Admin sudah berakhir atau tidak valid. Silakan masuk kembali.", "error");
+        setStatus($("auth-status"), "Server menyatakan sesi tidak valid (401). Masuk kembali diperlukan. Jika ini terjadi setiap deploy, periksa apakah cookie API dan data/admin-web-sessions.json tetap tersimpan.", "error");
       } else if (status === 403) {
-        // Sesi valid tetapi akun tidak mempunyai izin Admin Web.
+        // Cookie/sesi dikenali tetapi hak akses Admin Web tidak tersedia.
+        sessionRecoveryMode = false;
         if (!me) {
           $("login-view").hidden = false;
           $("app-view").hidden = true;
         }
-        if (retryButton) retryButton.hidden = true;
+        setAdminAuthMode("denied");
+        if (retryButton) retryButton.hidden = false;
         setStatus($("auth-status"), "Sesi dikenali, tetapi nomor WhatsApp ini belum memiliki hak akses Admin Web. Hubungi Owner.", "error");
       } else {
-        // Network error, gateway 502/503/504, atau gangguan server sementara.
-        // Pertahankan tampilan aplikasi bila sesi sebelumnya sudah dikenali.
-        if (me) {
-          $("login-view").hidden = true;
-          $("app-view").hidden = false;
-        } else {
-          $("login-view").hidden = false;
-          $("app-view").hidden = true;
-        }
+        // Saat browser dimuat ulang, variabel me memang kembali kosong. Karena itu,
+        // jangan tampilkan formulir OTP hanya karena API belum terjangkau. Cookie
+        // HttpOnly tetap dibiarkan browser; tunggu API pulih lalu verifikasi lagi.
+        sessionRecoveryMode = true;
+        $("login-view").hidden = false;
+        $("app-view").hidden = true;
+        setAdminAuthMode("reconnecting");
         if (retryButton) retryButton.hidden = false;
-        setStatus($("auth-status"), "Server/API sedang belum terjangkau. Sesi login tidak dihapus. Tunggu koneksi pulih, lalu tekan Coba sambungkan lagi sebelum meminta OTP baru.", "error");
+        setStatus($("auth-status"), "Menghubungkan kembali sesi Admin… API belum terjangkau atau sedang memulai ulang. Ini belum berarti Anda logout. Jangan minta OTP dulu; tekan Sambungkan ulang setelah koneksi pulih.", "error");
       }
       return false;
     } finally {
@@ -2030,7 +2052,9 @@
     btCropScope = previousScope || BT_ALL_CROPS;
     renderBertunasContext();
     await loadBertunasLists();
-    $("bertunas-content").hidden = false;document.querySelectorAll(".subtab[data-bt-tab]").forEach(x=>x.classList.toggle("active",x.dataset.btTab==="aktivitas"));for(const n of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+n+"-panel").hidden=n!=="aktivitas";
+    $("bertunas-content").hidden = false;
+    activeBtTab = "aktivitas";
+    setBtTab("aktivitas", { render: false });
   }
 
   function renderBertunasContext() {
@@ -2191,6 +2215,7 @@
     btDetail = data.bertunas;
     renderBertunasContext();
     await loadBertunasLists();
+    setBtTab(activeBtTab, { render: true });
   }
 
   async function loadBertunasLists() {
@@ -4917,6 +4942,8 @@ ${row.label}`))return;
   });
   $("change-phone").addEventListener("click", () => { clearOtpChallenge(); setStatus($("auth-status")); });
   $("auth-retry")?.addEventListener("click", () => bootstrapSession());
+  window.addEventListener("online", () => { if (sessionRecoveryMode) bootstrapSession(); });
+  window.addEventListener("pageshow", event => { if (event.persisted && sessionRecoveryMode) bootstrapSession(); });
   $("logout").addEventListener("click", async () => { try { await api("/api/auth/logout", { method: "POST", body: "{}" }); } catch (_) {} clearSession(); });
   // Kompetisi events
   $("competition-select").addEventListener("change",()=>loadCompetition($("competition-select").value).catch(showError));
@@ -5712,6 +5739,45 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
     }
   }
 
+
+  const BT_TAB_NAMES = ["transaksi", "aktivitas", "jadwal", "laporan", "tunas", "pengaturan"];
+
+  function setBtTab(name, { render = true } = {}) {
+    const tab = BT_TAB_NAMES.includes(String(name)) ? String(name) : "aktivitas";
+    activeBtTab = tab;
+    const nav = document.querySelector("#bertunas-view .bt-sticky-tabs");
+    nav?.querySelectorAll("button[data-bt-tab]").forEach(buttonEl => {
+      const active = buttonEl.dataset.btTab === tab;
+      buttonEl.type = "button";
+      buttonEl.classList.toggle("active", active);
+      buttonEl.setAttribute("aria-selected", String(active));
+      buttonEl.setAttribute("aria-pressed", String(active));
+      buttonEl.tabIndex = active ? 0 : -1;
+    });
+    for (const panelName of BT_TAB_NAMES) {
+      const panel = $("bt-" + panelName + "-panel");
+      if (!panel) continue;
+      const active = panelName === tab;
+      panel.hidden = !active;
+      panel.style.display = active ? "" : "none";
+      panel.setAttribute("aria-hidden", String(!active));
+    }
+    if (!render) return;
+    if (tab === "laporan") renderBtReport().catch(showError);
+    else if (tab === "tunas") renderBtTunas().catch(showError);
+    else if (tab === "pengaturan") renderBtSettings().catch(showError);
+  }
+
+  // Delegasi event pada nav (capture) agar tab tetap dapat dipakai meski isi
+  // kartu/list dirender ulang. Tombol eksplisit type=button tidak memicu submit.
+  const btTabsNav = document.querySelector("#bertunas-view .bt-sticky-tabs");
+  btTabsNav?.addEventListener("click", event => {
+    const target = event.target?.closest?.("button[data-bt-tab]");
+    if (!target || !btTabsNav.contains(target)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setBtTab(target.dataset.btTab);
+  }, true);
 
   // Bertunas events
   $("bertunas-select").addEventListener("change", () => loadBertunas($("bertunas-select").value).catch(showError));

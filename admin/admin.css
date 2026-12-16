@@ -2722,3 +2722,11 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 .auth-retry[hidden]{display:none!important}
 #bt-dialog .section-head .icon-button,#bt-manage-dialog .section-head .icon-button{position:relative;z-index:8;flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;touch-action:manipulation;pointer-events:auto}
 #bt-manage-dialog .bt-manage-actions button{min-height:42px;touch-action:manipulation}
+
+/* V1.5.50: status pemulihan sesi dan panel Bertunas yang tegas di mobile */
+.auth-panel.is-reconnecting .auth-form,
+.auth-panel.is-reconnecting .auth-wa-alternative{display:none!important}
+.auth-panel.is-reconnecting #auth-status{padding:12px 13px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;color:#9a3412;line-height:1.5}
+.auth-panel.is-reconnecting #auth-retry{display:flex!important;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+#bertunas-view .bt-panel[hidden]{display:none!important}
+#bertunas-view .bt-sticky-tabs .subtab{touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}

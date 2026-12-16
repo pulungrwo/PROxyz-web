@@ -1,6 +1,6 @@
 {
-  "version": "1.5.49",
-  "updatedAt": "2026-12-16T23:35:00+07:00",
+  "version": "1.5.50",
+  "updatedAt": "2026-12-16T23:21:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -249,6 +249,10 @@
     "bertunas-input-scope-fix",
     "bertunas-harvest-decimal-comma",
     "admin-session-retry-without-logout",
-    "bertunas-native-dialog-dismiss"
+    "bertunas-native-dialog-dismiss",
+    "admin-session-recovery-screen-v1550",
+    "admin-login-prompt-only-after-authoritative-401-v1550",
+    "bertunas-tab-delegation-and-explicit-panel-state-v1550",
+    "bertunas-tab-preserve-after-context-refresh-v1550"
   ]
 }

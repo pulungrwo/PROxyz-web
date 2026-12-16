@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=1.5.49">
+  <link rel="stylesheet" href="./admin.css?v=1.5.50">
 </head>
 <body>
   <main class="shell">
@@ -302,9 +302,9 @@
             <div class="section-head crop-head"><div><p class="eyebrow">Tanaman</p><h2>Semua tanaman</h2></div><button id="bt-crop-new" class="primary compact" type="button"><i class="fa-solid fa-plus"></i> Tanaman</button></div>
             <div id="bt-crop-grid" class="crop-overview"></div>
           </section>
-          <nav class="subtabs bt-sticky-tabs"><button class="subtab active" data-bt-tab="aktivitas"><i class="fa-solid fa-list-check"></i><span>Aktivitas</span></button><button class="subtab" data-bt-tab="jadwal"><i class="fa-solid fa-calendar-days"></i><span>Jadwal</span></button><button class="subtab" data-bt-tab="transaksi"><i class="fa-solid fa-coins"></i><span>Keuangan</span></button><button class="subtab" data-bt-tab="laporan"><i class="fa-solid fa-chart-pie"></i><span>Laporan</span></button><button class="subtab" data-bt-tab="tunas"><i class="fa-solid fa-seedling"></i><span>Tunas</span></button><button class="subtab" data-bt-tab="pengaturan"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></button></nav>
-          <section class="panel bt-panel" id="bt-transaksi-panel"><div class="section-head"><div><p class="eyebrow">Keuangan</p><h2>Transaksi</h2></div><div class="section-tools"><span id="bt-tx-count" class="muted small">0 data</span><button id="bt-refresh" class="ghost compact">Muat ulang</button></div></div><div id="bt-transactions" class="list-stack"></div></section>
-          <section class="panel bt-panel" id="bt-aktivitas-panel" hidden><div class="section-head"><div><p class="eyebrow">Budidaya</p><h2>Aktivitas</h2></div><span id="bt-activity-count" class="muted small">0 aktivitas</span></div><div id="bt-activities" class="list-stack"></div></section>
+          <nav class="subtabs bt-sticky-tabs"><button type="button" class="subtab active" data-bt-tab="aktivitas" aria-controls="bt-aktivitas-panel" aria-selected="true"><i class="fa-solid fa-list-check"></i><span>Aktivitas</span></button><button type="button" class="subtab" data-bt-tab="jadwal" aria-controls="bt-jadwal-panel" aria-selected="false"><i class="fa-solid fa-calendar-days"></i><span>Jadwal</span></button><button type="button" class="subtab" data-bt-tab="transaksi" aria-controls="bt-transaksi-panel" aria-selected="false"><i class="fa-solid fa-coins"></i><span>Keuangan</span></button><button type="button" class="subtab" data-bt-tab="laporan" aria-controls="bt-laporan-panel" aria-selected="false"><i class="fa-solid fa-chart-pie"></i><span>Laporan</span></button><button type="button" class="subtab" data-bt-tab="tunas" aria-controls="bt-tunas-panel" aria-selected="false"><i class="fa-solid fa-seedling"></i><span>Tunas</span></button><button type="button" class="subtab" data-bt-tab="pengaturan" aria-controls="bt-pengaturan-panel" aria-selected="false"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></button></nav>
+          <section class="panel bt-panel" id="bt-transaksi-panel" hidden><div class="section-head"><div><p class="eyebrow">Keuangan</p><h2>Transaksi</h2></div><div class="section-tools"><span id="bt-tx-count" class="muted small">0 data</span><button id="bt-refresh" class="ghost compact">Muat ulang</button></div></div><div id="bt-transactions" class="list-stack"></div></section>
+          <section class="panel bt-panel" id="bt-aktivitas-panel"><div class="section-head"><div><p class="eyebrow">Budidaya</p><h2>Aktivitas</h2></div><span id="bt-activity-count" class="muted small">0 aktivitas</span></div><div id="bt-activities" class="list-stack"></div></section>
           <section class="panel bt-panel" id="bt-jadwal-panel" hidden><div class="section-head"><div><p class="eyebrow">Rencana</p><h2>Jadwal</h2></div><span id="bt-schedule-count" class="muted small">0 jadwal</span></div><div id="bt-schedules" class="list-stack"></div></section>
           <section class="panel bt-panel" id="bt-laporan-panel" hidden>
             <div class="section-head bt-report-head">
@@ -1387,6 +1387,6 @@
   </dialog>
 
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=1.5.49" defer></script>
+  <script src="./admin.js?v=1.5.50" defer></script>
 </body>
 </html>
