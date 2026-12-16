@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.46";
+  const ADMIN_BUILD = "1.5.47";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -79,6 +79,9 @@
   let btCropScope = "__all__";
   let btReportData = null;
   let btReportMessage = "";
+  let btTunasData = null;
+  let btBudgets = [];
+  let btManageState = null;
 
   // Galeri
   let activeGallery = "";
@@ -2051,55 +2054,58 @@
     renderBtCropOverview();
   }
 
-  function makeBtCropCard({ id, title, subtitle, active, summary = {}, scheduleSummary = {}, activityCount = 0, all = false, hst = null }) {
+  function makeBtCropCard({ id, title, subtitle, active, summary = {}, scheduleSummary = {}, activityCount = 0, all = false, hst = null, crop = null }) {
+    const wrapper = document.createElement("div");
+    wrapper.className = `crop-card-wrap${all ? " crop-card-wrap-all" : ""}`;
     const card = document.createElement("button");
     card.type = "button";
-    card.className = `crop-card${active ? " active" : ""}${all ? " crop-card-all" : ""}`;
+    card.className = `crop-card${active ? " active" : ""}${all ? " crop-card-all" : ""}${crop?.status === "arsip" ? " is-archived" : ""}`;
     const top = document.createElement("div");
     top.className = "crop-card-top";
     const names = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = title;
-    const meta = document.createElement("span");
-    meta.textContent = subtitle;
+    const name = document.createElement("strong"); name.textContent = title;
+    const meta = document.createElement("span"); meta.textContent = subtitle;
     names.append(name, meta);
-    const badge = document.createElement("span");
-    badge.className = "crop-status";
-    badge.textContent = active ? "Dilihat" : (all ? "Semua" : "Buka");
-    const trailing = document.createElement("div");
-    trailing.className = "crop-card-trailing";
+    const trailing = document.createElement("div"); trailing.className = "crop-card-trailing";
+    const badge = document.createElement("span"); badge.className = "crop-status";
+    badge.textContent = crop?.status === "arsip" ? "Diarsipkan" : (active ? "Dilihat" : (all ? "Semua" : "Buka"));
     trailing.appendChild(badge);
-    if (!all && hst !== null) {
-      const h = document.createElement("span");
-      h.className = "crop-hst-orb";
-      h.innerHTML = `<b>${number.format(hst)}</b><small>HST</small>`;
-      trailing.appendChild(h);
+    if (!all && hst !== null && crop?.status !== "arsip") {
+      const h = document.createElement("span"); h.className = "crop-hst-orb";
+      const hb = document.createElement("b"); hb.textContent = number.format(hst);
+      const hs = document.createElement("small"); hs.textContent = "HST";
+      h.append(hb, hs); trailing.appendChild(h);
     }
     top.append(names, trailing);
-
-    const stats = document.createElement("div");
-    stats.className = "crop-card-stats";
-    const s1 = document.createElement("span");
-    s1.innerHTML = `<small>Biaya</small><b>${rupiah.format(summary.expense || 0)}</b>`;
-    const s2 = document.createElement("span");
-    s2.innerHTML = `<small>Hasil</small><b>${rupiah.format(summary.revenue ?? summary.harvestRevenue ?? 0)}</b>`;
-    stats.append(s1, s2);
-
-    const foot = document.createElement("div");
-    foot.className = "crop-card-foot";
-    const pending = Number(scheduleSummary.pending || 0);
-    const overdue = Number(scheduleSummary.overdue || 0);
-    foot.textContent = all
-      ? `${activityCount} tanaman · ${pending} jadwal aktif${overdue ? ` · ${overdue} terlambat` : ""}`
-      : `${activityCount} aktivitas · ${pending} jadwal aktif${overdue ? ` · ${overdue} terlambat` : ""}`;
-
+    const stats = document.createElement("div"); stats.className = "crop-card-stats";
+    for (const [label, value] of [["Biaya", rupiah.format(summary.expense || 0)], ["Hasil", rupiah.format(summary.revenue ?? summary.harvestRevenue ?? 0)]]) {
+      const item = document.createElement("span");
+      const small = document.createElement("small"); small.textContent = label;
+      const strong = document.createElement("b"); strong.textContent = value;
+      item.append(small, strong); stats.appendChild(item);
+    }
+    const foot = document.createElement("div"); foot.className = "crop-card-foot";
+    const pending = Number(scheduleSummary.pending || 0), overdue = Number(scheduleSummary.overdue || 0);
+    foot.textContent = all ? `${activityCount} tanaman · ${pending} jadwal aktif${overdue ? ` · ${overdue} terlambat` : ""}` : `${activityCount} aktivitas · ${pending} jadwal aktif${overdue ? ` · ${overdue} terlambat` : ""}`;
     card.append(top, stats, foot);
     card.addEventListener("click", async () => {
       if (btCropScope === id) return;
       btCropScope = id;
       try { await reloadBertunasForContext(); } catch (error) { showError(error); }
     });
-    return card;
+    wrapper.appendChild(card);
+    if (!all && crop) {
+      const actions = document.createElement("div"); actions.className = "crop-card-actions";
+      const edit = document.createElement("button"); edit.type = "button"; edit.className = "ghost compact"; edit.textContent = "Edit";
+      edit.disabled = btCurrentSeason()?.status === "selesai";
+      edit.addEventListener("click", () => openBtManage("crop-edit", crop));
+      const archive = document.createElement("button"); archive.type = "button"; archive.className = crop.status === "arsip" ? "ghost compact" : "danger-soft compact";
+      archive.textContent = crop.status === "arsip" ? "Pulihkan" : "Arsipkan";
+      archive.disabled = btCurrentSeason()?.status === "selesai";
+      archive.addEventListener("click", () => archiveBtCrop(crop));
+      actions.append(edit, archive); wrapper.appendChild(actions);
+    }
+    return wrapper;
   }
 
   function renderBtCropOverview() {
@@ -2120,8 +2126,7 @@
     }));
     for (const crop of crops) {
       const currentHst = btCropCurrentHst(crop);
-      // HST cukup ditampilkan sekali pada lingkaran; subjudul hanya memuat tanggal tanam.
-      const planting = crop.plantingDate ? ` · tanam ${crop.plantingDate}` : "";
+      const planting = crop.plantingDate ? ` · tanam ${crop.plantingDate}` : " · belum ditanam";
       grid.appendChild(makeBtCropCard({
         id: crop.id,
         title: crop.komoditas,
@@ -2129,10 +2134,17 @@
         active: btCropScope === crop.id,
         summary: crop.summary || {},
         scheduleSummary: crop.scheduleSummary || {},
-        activityCount: Number(crop.activityCount || 0), hst: currentHst
+        activityCount: Number(crop.activityCount || 0), hst: currentHst, crop
       }));
     }
     if (!crops.length) grid.appendChild(emptyBox("Belum ada tanaman pada Musim Tanam ini."));
+    const owner = btDetail.role === "owner";
+    const closed = season?.status === "selesai";
+    $("bt-season-new").hidden = !owner;
+    $("bt-season-finish").hidden = !owner || closed;
+    $("bt-season-reopen").hidden = !owner || !closed;
+    $("bt-crop-new").hidden = closed;
+    $("bt-crop-new").disabled = closed;
   }
 
   async function reloadBertunasForContext({ resetCrop = false } = {}) {
@@ -5029,6 +5041,316 @@ ${row.label}`))return;
     return row;
   }
 
+  function btManageField({ name, label, type = "text", value = "", required = false, options = [], min, max, step, placeholder = "", disabled = false, help = "" }) {
+    const wrap = document.createElement("label");
+    wrap.className = "bt-manage-field";
+    const title = document.createElement("span"); title.textContent = label; wrap.appendChild(title);
+    let input;
+    if (type === "select") {
+      input = document.createElement("select");
+      for (const option of options) input.appendChild(new Option(option.label, option.value));
+      input.value = String(value ?? "");
+    } else if (type === "textarea") {
+      input = document.createElement("textarea"); input.rows = 3; input.value = String(value ?? "");
+    } else {
+      input = document.createElement("input"); input.type = type; input.value = type === "checkbox" ? "" : String(value ?? "");
+      if (type === "checkbox") input.checked = Boolean(value);
+    }
+    input.name = name; input.dataset.btField = name; input.required = required; input.disabled = disabled;
+    if (min !== undefined) input.min = String(min); if (max !== undefined) input.max = String(max); if (step !== undefined) input.step = String(step);
+    if (placeholder) input.placeholder = placeholder;
+    wrap.appendChild(input);
+    if (help) { const note = document.createElement("small"); note.textContent = help; wrap.appendChild(note); }
+    return wrap;
+  }
+
+  function openBtManage(type, row = null) {
+    const dialog = $("bt-manage-dialog"), fields = $("bt-manage-fields");
+    fields.replaceChildren(); $("bt-manage-status").textContent = "";
+    btManageState = { type, row };
+    const season = btCurrentSeason();
+    const targets = btDetail?.targets || {};
+    let title = "Kelola Bertunas", specs = [];
+    if (type === "season") {
+      title = "Buat musim tanam";
+      specs = [
+        { name: "namaMusim", label: "Nama musim", value: `Musim ${(btDetail?.seasons || []).length + 1}`, required: true },
+        { name: "komoditas", label: "Tanaman pertama (opsional)", placeholder: "Contoh: Cabai" },
+        { name: "category", label: "Kategori tanaman pertama", type: "select", value: "hortikultura", options: [{ value: "pangan", label: "Tanaman pangan" }, { value: "hortikultura", label: "Hortikultura" }, { value: "lainnya", label: "Lainnya" }] },
+        { name: "preset", label: "Sistem usaha", type: "select", value: "1", options: [{ value: "1", label: "Catatan usaha" }, { value: "pangan1", label: "Pangan · Potong modal" }, { value: "pangan2", label: "Pangan · Bagi peran" }, { value: "horti", label: "Hortikultura · Modal kembali + laba" }] }
+      ];
+    } else if (type === "crop-create" || type === "crop-edit") {
+      title = type === "crop-create" ? "Tambah tanaman" : `Edit ${row?.komoditas || "tanaman"}`;
+      specs = [
+        { name: "komoditas", label: "Nama tanaman", value: row?.komoditas || "", required: true },
+        { name: "category", label: "Kategori", type: "select", value: row?.category || "lainnya", options: [{ value: "pangan", label: "Tanaman pangan" }, { value: "hortikultura", label: "Hortikultura" }, { value: "lainnya", label: "Lainnya" }] },
+        { name: "plantingDate", label: "Tanggal tanam", type: "date", value: row?.plantingDate || "", help: "Kosongkan jika tanaman belum ditanam." }
+      ];
+    } else if (type === "target") {
+      title = "Atur target musim";
+      specs = [
+        { name: "harvestKg", label: "Target panen (kg)", type: "number", min: 0, step: "0.01", value: targets.harvestKg || 0 },
+        { name: "revenue", label: "Target omzet (Rp)", type: "number", min: 0, step: 1, value: targets.revenue || 0 },
+        { name: "profit", label: "Target laba (Rp)", type: "number", min: 0, step: 1, value: targets.profit || 0 },
+        { name: "expense", label: "Batas biaya (Rp)", type: "number", min: 0, step: 1, value: targets.expense || 0, help: "Jika ada total anggaran, batas biaya mengikuti anggaran." }
+      ];
+    } else if (type === "budget-create" || type === "budget-edit") {
+      title = type === "budget-create" ? "Tambah anggaran" : `Edit anggaran #${row?.nomor || ""}`;
+      specs = [
+        { name: "category", label: "Kategori biaya", type: "select", value: row?.category || "Benih", options: (btDetail?.expenseCategories || ["Bibit", "Pupuk", "Pestisida", "Tenaga kerja", "Operasional", "Lainnya"]).map(x => ({ value: x, label: x })) },
+        { name: "description", label: "Keterangan", value: row?.description || "", required: true },
+        { name: "amount", label: "Nominal anggaran (Rp)", type: "number", min: 1, step: 1, value: row?.amount || "", required: true },
+        { name: "note", label: "Catatan", type: "textarea", value: row?.note || "" }
+      ];
+    } else if (type === "tunas-config") {
+      const t = btTunasData || {};
+      title = "Pengaturan Tunas";
+      specs = [
+        { name: "enabled", label: "Aktifkan Tunas", type: "checkbox", value: t.enabled },
+        { name: "unitValue", label: "Nilai per unit (Rp)", type: "number", min: 1, step: 1, value: t.unitValue || 100000, disabled: Boolean(t.locked || t.soldUnits > 0), help: t.locked || t.soldUnits > 0 ? "Nilai unit terkunci karena sudah ada investor." : "" },
+        { name: "issuedUnits", label: "Jumlah unit diterbitkan", type: "number", min: t.soldUnits || 0, step: 1, value: t.issuedUnits || 0 },
+        { name: "managerRatio", label: "Rasio pengelola", type: "number", min: 0, step: "0.01", value: t.managerRatio ?? 1 },
+        { name: "investorRatio", label: "Rasio investor", type: "number", min: 0.01, step: "0.01", value: t.investorRatio ?? 2 }
+      ];
+    } else if (type === "tunas-buy") {
+      title = "Catat pembelian Tunas";
+      specs = [
+        { name: "investorName", label: "Nama investor", required: true },
+        { name: "units", label: "Jumlah unit", type: "number", min: 1, step: 1, required: true }
+      ];
+    } else if (type === "settings") {
+      title = "Pengaturan lahan dan usaha";
+      specs = [
+        { name: "nama", label: "Nama lahan / usaha", value: btDetail.nama || "", required: true },
+        { name: "lokasi", label: "Lokasi", value: btDetail.lokasi || "" },
+        { name: "luas", label: "Luas lahan", value: btDetail.luas || "", placeholder: "Contoh: 300 m²" },
+        { name: "pengelola", label: "Nama peran pengelola", value: btDetail.roleNames?.pengelola || "Pengelola" },
+        { name: "lahan", label: "Nama peran pemilik lahan", value: btDetail.roleNames?.lahan || "Pemilik Lahan" },
+        { name: "sharingMode", label: "Sistem bagi hasil", type: "select", value: btDetail.sharing?.key || "catatan", options: [{ value: "catatan", label: "Catatan usaha" }, { value: "pangan1", label: "Pangan · Potong modal" }, { value: "pangan2", label: "Pangan · Bagi peran" }, { value: "horti", label: "Hortikultura · Modal kembali + laba" }, { value: "custom", label: "Rasio custom" }] },
+        { name: "sharingRatio", label: "Rasio custom (opsional)", value: btDetail.sharing?.key === "custom" && btDetail.sharing?.roles ? `${btDetail.sharing.roles.pengelola || 0}:${btDetail.sharing.roles.modal || 0}:${btDetail.sharing.roles.lahan || 0}` : "", placeholder: "Contoh: 4:4:2", help: "Isi jika ingin menggunakan rasio custom. Gunakan format pengelola:modal:lahan." }
+      ];
+    } else if (type === "admin") {
+      title = "Tambah Admin Bertunas";
+      specs = [
+        { name: "phone", label: "Nomor WhatsApp", type: "tel", placeholder: "08xxxxxxxxxx", required: true },
+        { name: "name", label: "Nama admin", required: true }
+      ];
+    }
+    $("bt-manage-title").textContent = title;
+    $("bt-manage-eyebrow").textContent = `Musim ${season?.nama || "terpilih"}`;
+    for (const spec of specs) fields.appendChild(btManageField(spec));
+    dialog.showModal();
+  }
+
+  async function submitBtManage(event) {
+    event.preventDefault();
+    if (!btManageState || !activeBertunas) return;
+    const { type, row } = btManageState;
+    const body = { seasonId: btSelectedSeason() };
+    for (const input of $("bt-manage-fields").querySelectorAll("[data-bt-field]")) {
+      if (input.disabled) continue;
+      if (type === "tunas-config" && input.name !== "enabled" && !$("bt-manage-fields").querySelector('[name="enabled"]')?.checked) continue;
+      body[input.name] = input.type === "checkbox" ? input.checked : (input.type === "number" ? Number(input.value || 0) : input.value.trim());
+    }
+    setStatus($("bt-manage-status"), "Menyimpan perubahan…");
+    try {
+      let endpoint = "", method = "POST", payload = body;
+      if (type === "season") endpoint = "musim";
+      else if (type === "crop-create") endpoint = "tanaman";
+      else if (type === "crop-edit") { endpoint = `tanaman/${encodeURIComponent(row.id)}`; method = "PUT"; }
+      else if (type === "target") { endpoint = "target"; method = "PUT"; }
+      else if (type === "budget-create") endpoint = "anggaran";
+      else if (type === "budget-edit") { endpoint = `anggaran/${encodeURIComponent(row.id)}`; method = "PUT"; payload = { seasonId: btSelectedSeason(), changes: { category: body.category, description: body.description, amount: body.amount, note: body.note } }; }
+      else if (type === "tunas-config") { endpoint = "tunas"; method = "PUT"; }
+      else if (type === "tunas-buy") endpoint = "tunas/beli";
+      else if (type === "settings") { endpoint = "pengaturan"; method = "PUT"; }
+      else if (type === "admin") endpoint = "pengelola";
+      if (!endpoint) throw new Error("Jenis perubahan tidak dikenali.");
+      if (type === "season" && !body.komoditas) delete body.komoditas;
+      if (type === "crop-create" || type === "crop-edit") body.plantingDate = body.plantingDate || null;
+      if (type === "tunas-config" && body.enabled === false) payload = { seasonId: btSelectedSeason(), enabled: false };
+      if (type === "tunas-config" && Number(body.issuedUnits || 0) <= 0) delete payload.issuedUnits;
+      const result = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/${endpoint}`, { method, body: JSON.stringify(payload) });
+      $("bt-manage-dialog").close(); btManageState = null;
+      if (type === "season") {
+        await loadBertunas(activeBertunas, false);
+        if (result.season?.id) { $("bt-season").value = result.season.id; await reloadBertunasForContext({ resetCrop: true }); }
+      } else {
+        await reloadBertunasForContext({ resetCrop: type.startsWith("crop-") });
+      }
+      if (type === "tunas-buy" || type === "tunas-config") await renderBtTunas();
+      if (type === "settings" || type === "admin" || type.startsWith("budget-") || type === "target") await renderBtSettings();
+    } catch (error) { setStatus($("bt-manage-status"), error.message || "Perubahan gagal disimpan.", "error"); }
+  }
+
+  async function archiveBtCrop(crop) {
+    const archive = crop.status !== "arsip";
+    const message = archive
+      ? `Arsipkan ${crop.komoditas}? Data biaya, panen, aktivitas, dan laporan tetap disimpan.`
+      : `Pulihkan ${crop.komoditas} ke daftar tanaman aktif?`;
+    if (!confirm(message)) return;
+    try {
+      const action = archive ? "arsip" : "pulihkan";
+      await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanaman/${encodeURIComponent(crop.id)}/${action}`, { method: "POST", body: JSON.stringify({ seasonId: btSelectedSeason() }) });
+      if (btCropScope === crop.id && archive) btCropScope = BT_ALL_CROPS;
+      await reloadBertunasForContext();
+    } catch (error) { showError(error); }
+  }
+
+  async function finishBtSeason() {
+    const season = btCurrentSeason(); if (!season || season.status === "selesai") return;
+    if (!confirm(`Selesaikan ${season.nama}? Laporan dan pembagian hasil akan dibekukan sebagai snapshot. Pastikan seluruh biaya dan panen sudah benar.`)) return;
+    try {
+      const result = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/musim/${encodeURIComponent(season.id)}/selesai`, { method: "POST", body: "{}" });
+      await reloadBertunasForContext({ resetCrop: true });
+      alert(result.message || "Musim berhasil diselesaikan.");
+    } catch (error) { showError(error); }
+  }
+
+  async function reopenBtSeason() {
+    const season = btCurrentSeason(); if (!season || season.status !== "selesai") return;
+    if (!confirm(`Buka kembali ${season.nama}? Snapshot penyelesaian akan dibatalkan. Pembukaan kembali ditolak jika sudah ada pembagian yang berstatus dibayar.`)) return;
+    try {
+      const result = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/musim/${encodeURIComponent(season.id)}/buka-kembali`, { method: "POST", body: "{}" });
+      await reloadBertunasForContext({ resetCrop: true });
+      alert(result.message || "Musim dibuka kembali.");
+    } catch (error) { showError(error); }
+  }
+
+  async function renderBtTunas() {
+    const host = $("bt-tunas-summary"); if (!host || !activeBertunas) return;
+    host.replaceChildren(); setStatus($("bt-tunas-status"), "Memuat data Tunas…");
+    try {
+      const q = new URLSearchParams({ season: btSelectedSeason() });
+      const result = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tunas?${q}`);
+      btTunasData = result.tunas || {};
+      const t = btTunasData, owner = btDetail.role === "owner", closed = btCurrentSeason()?.status === "selesai";
+      const metrics = [
+        ["Status", t.enabled ? "Aktif" : "Nonaktif"], ["Unit diterbitkan", number.format(t.issuedUnits || 0)],
+        ["Terjual", number.format(t.soldUnits || 0)], ["Tersedia", number.format(t.availableUnits || 0)],
+        ["Nilai per unit", rupiah.format(t.unitValue || 0)], ["Modal Tunas", rupiah.format(t.capital || 0)]
+      ];
+      const grid = document.createElement("div"); grid.className = "bt-tunas-metrics";
+      metrics.forEach(([label, value]) => { const card = document.createElement("article"); card.className = "bt-tunas-metric"; const a = document.createElement("span"); a.textContent = label; const b = document.createElement("b"); b.textContent = value; card.append(a,b); grid.appendChild(card); });
+      host.appendChild(grid);
+      const actions = document.createElement("div"); actions.className = "bt-settings-actions";
+      if (owner && !closed) { const config = document.createElement("button"); config.className = "ghost compact"; config.textContent = "Pengaturan Tunas"; config.addEventListener("click", () => openBtManage("tunas-config")); actions.appendChild(config); }
+      if (t.enabled && !closed && t.availableUnits > 0) { const buy = document.createElement("button"); buy.className = "primary compact"; buy.textContent = "Catat investor"; buy.addEventListener("click", () => openBtManage("tunas-buy")); actions.appendChild(buy); }
+      host.appendChild(actions);
+      const holderSection = document.createElement("section"); holderSection.className = "bt-settings-section";
+      const h = document.createElement("h3"); h.textContent = "Pemilik Tunas"; holderSection.appendChild(h);
+      if (!(t.holders || []).length) holderSection.appendChild(btReportEmpty("Belum ada investor Tunas."));
+      else (t.holders || []).forEach(row => holderSection.appendChild(btSimpleRow(row.investorName, `${number.format(row.units)} unit`, rupiah.format(row.amount))));
+      host.appendChild(holderSection);
+      const txSection = document.createElement("section"); txSection.className = "bt-settings-section";
+      const txHead = document.createElement("h3"); txHead.textContent = "Riwayat investasi"; txSection.appendChild(txHead);
+      if (!(t.transactions || []).length) txSection.appendChild(btReportEmpty("Belum ada pembelian Tunas."));
+      else (t.transactions || []).slice().reverse().slice(0, 12).forEach(row => txSection.appendChild(btSimpleRow(row.investorName || "Investor", `${row.date || "-"} · ${number.format(row.units || 0)} unit`, rupiah.format(row.amount || 0))));
+      host.appendChild(txSection);
+      const settlement = result.settlement || {};
+      if (settlement.row) {
+        const paySection = document.createElement("section"); paySection.className = "bt-settings-section";
+        const ph = document.createElement("h3"); ph.textContent = "Pembagian hasil musim"; paySection.appendChild(ph);
+        paySection.appendChild(btSimpleRow("Total pembagian", rupiah.format(settlement.total || 0), `Dibayar ${rupiah.format(settlement.paid || 0)} · Belum ${rupiah.format(settlement.unpaid || 0)}`));
+        (settlement.payments || []).forEach(row => {
+          const line = btSimpleRow(row.name || row.role || `Penerima #${row.id}`, row.status === "dibayar" ? "Sudah dibayar" : "Belum dibayar", rupiah.format(row.amount || 0));
+          if (owner) { const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "ghost compact"; toggle.textContent = row.status === "dibayar" ? "Batalkan status" : "Tandai dibayar"; toggle.addEventListener("click", async () => { try { const state = row.status === "dibayar" ? "belum" : "bayar"; await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/musim/${encodeURIComponent(btSelectedSeason())}/pembayaran/${encodeURIComponent(row.id)}/${state}`, { method: "POST", body: "{}" }); await renderBtTunas(); } catch (error) { showError(error); } }); line.appendChild(toggle); }
+          paySection.appendChild(line);
+        });
+        host.appendChild(paySection);
+      }
+      setStatus($("bt-tunas-status"), "Data Tunas berhasil dimuat.", "success");
+    } catch (error) { setStatus($("bt-tunas-status"), error.message || "Data Tunas gagal dimuat.", "error"); }
+  }
+
+  function btSimpleRow(title, subtitle = "", value = "") {
+    const row = document.createElement("div"); row.className = "bt-simple-row";
+    const info = document.createElement("div"); info.className = "bt-simple-row-info";
+    const strong = document.createElement("strong"); strong.textContent = title;
+    const small = document.createElement("small"); small.textContent = subtitle;
+    info.append(strong, small);
+    const side = document.createElement("div"); side.className = "bt-simple-row-side";
+    const amount = document.createElement("b"); amount.textContent = value; side.appendChild(amount);
+    row.append(info, side); return row;
+  }
+
+  async function renderBtSettings() {
+    const host = $("bt-settings-content"); if (!host || !activeBertunas) return;
+    host.replaceChildren(); setStatus($("bt-settings-status"), "Memuat pengaturan…");
+    const owner = btDetail.role === "owner", closed = btCurrentSeason()?.status === "selesai";
+    $("bt-settings-edit").hidden = !owner; $("bt-settings-edit").disabled = closed; $("bt-target-edit").disabled = closed; $("bt-budget-add").disabled = closed; $("bt-admin-add").hidden = !owner;
+    try {
+      const q = new URLSearchParams({ season: btSelectedSeason() });
+      const data = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/anggaran?${q}`);
+      btBudgets = data.anggaran || [];
+      const land = document.createElement("section"); land.className = "bt-settings-section";
+      const heading = document.createElement("h3"); heading.textContent = "Identitas lahan"; land.appendChild(heading);
+      land.appendChild(btSimpleRow(btDetail.nama || "Bertunas", btDetail.lokasi || "Lokasi belum diatur", btDetail.luas || "Luas belum diatur"));
+      land.appendChild(btSimpleRow("Peran usaha", `${btDetail.roleNames?.pengelola || "Pengelola"} · ${btDetail.roleNames?.lahan || "Pemilik Lahan"}`, btDetail.sharing?.label || "Catatan usaha"));
+      host.appendChild(land);
+      const target = document.createElement("section"); target.className = "bt-settings-section";
+      const th = document.createElement("h3"); th.textContent = "Target musim"; target.appendChild(th);
+      const tg = btDetail.targets || {};
+      target.appendChild(btSimpleRow("Target panen", tg.harvestKg ? `${number.format(tg.harvestKg)} kg` : "Belum diatur", ""));
+      target.appendChild(btSimpleRow("Target omzet", tg.revenue ? rupiah.format(tg.revenue) : "Belum diatur", ""));
+      target.appendChild(btSimpleRow("Target laba", tg.profit ? rupiah.format(tg.profit) : "Belum diatur", ""));
+      target.appendChild(btSimpleRow("Batas biaya", tg.expense ? rupiah.format(tg.expense) : "Mengikuti anggaran / belum diatur", ""));
+      host.appendChild(target);
+      const budget = document.createElement("section"); budget.className = "bt-settings-section";
+      const bh = document.createElement("h3"); bh.textContent = `Anggaran (${btBudgets.filter(x => !x.deletedAt).length})`; budget.appendChild(bh);
+      const activeBudgets = btBudgets.slice().reverse();
+      if (!activeBudgets.length) budget.appendChild(btReportEmpty("Belum ada anggaran yang dicatat."));
+      activeBudgets.forEach(row => {
+        const line = btSimpleRow(`${row.category || "Biaya"} · ${row.description || "-"}`, row.deletedAt ? "Diarsipkan" : (row.note || "Anggaran musim"), rupiah.format(row.amount || 0));
+        if (!closed) {
+          const edit = document.createElement("button"); edit.className = "ghost compact"; edit.textContent = "Edit"; edit.disabled = Boolean(row.deletedAt); edit.addEventListener("click", () => openBtManage("budget-edit", row)); line.appendChild(edit);
+          const toggle = document.createElement("button"); toggle.className = row.deletedAt ? "ghost compact" : "danger-soft compact"; toggle.textContent = row.deletedAt ? "Pulihkan" : "Arsipkan"; toggle.addEventListener("click", () => changeBtBudgetStatus(row)); line.appendChild(toggle);
+        }
+        budget.appendChild(line);
+      });
+      host.appendChild(budget);
+      if (owner) {
+        const admins = document.createElement("section"); admins.className = "bt-settings-section";
+        const ah = document.createElement("h3"); ah.textContent = "Admin Bertunas"; admins.appendChild(ah);
+        if (!(btDetail.admins || []).length) admins.appendChild(btReportEmpty("Belum ada admin tambahan."));
+        (btDetail.admins || []).forEach(row => {
+          const line = btSimpleRow(row.name || "Admin", row.phone || row.jid, "");
+          const remove = document.createElement("button"); remove.className = "danger-soft compact"; remove.textContent = "Hapus"; remove.addEventListener("click", async () => { if (!confirm(`Hapus akses admin ${row.name || row.phone}?`)) return; try { await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/pengelola/${encodeURIComponent(row.jid)}?season=${encodeURIComponent(btSelectedSeason())}`, { method: "DELETE", body: "{}" }); await reloadBertunasForContext(); await renderBtSettings(); } catch (error) { showError(error); } }); line.appendChild(remove); admins.appendChild(line);
+        });
+        host.appendChild(admins);
+      }
+      setStatus($("bt-settings-status"), "Pengaturan berhasil dimuat.", "success");
+    } catch (error) { setStatus($("bt-settings-status"), error.message || "Pengaturan gagal dimuat.", "error"); }
+  }
+
+  async function changeBtBudgetStatus(row) {
+    const restore = Boolean(row.deletedAt);
+    if (!restore && !confirm(`Arsipkan anggaran ${row.description || row.category}? Catatan transaksi biaya tetap tersimpan.`)) return;
+    try {
+      const suffix = restore ? "/pulihkan" : "";
+      await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/anggaran/${encodeURIComponent(row.id)}${suffix}`, { method: restore ? "POST" : "DELETE", body: JSON.stringify({ seasonId: btSelectedSeason() }) });
+      await renderBtSettings();
+    } catch (error) { showError(error); }
+  }
+
+  function printBtReport() {
+    const panel = $("bt-laporan-panel");
+    if (!panel || !btReportData) { setStatus($("bt-report-status"), "Muat laporan terlebih dahulu sebelum mencetak.", "error"); return; }
+    const popup = window.open("", "_blank");
+    if (!popup) { setStatus($("bt-report-status"), "Popup diblokir browser. Izinkan popup untuk mencetak laporan.", "error"); return; }
+    const clone = panel.cloneNode(true);
+    clone.querySelector(".bt-report-actions")?.remove(); clone.querySelector("#bt-report-status")?.remove();
+    const doc = popup.document;
+    doc.open();
+    doc.write('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laporan Usaha Bertunas</title><style>body{font:14px/1.5 Arial,sans-serif;color:#182230;margin:24px}h1{font-size:22px;margin:0 0 4px}h2{font-size:18px}h3{font-size:15px}.muted{color:#667085}.bt-report-section,.bt-report-metric,.bt-report-crop-card{border:1px solid #dfe4ea;border-radius:9px;padding:12px;margin:9px 0;break-inside:avoid}.bt-report-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee}.bt-report-row:last-child{border:0}.bt-report-crop-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bt-report-crop-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bt-report-crop-stats>div{border:1px solid #eee;padding:7px;border-radius:6px}.bt-report-metric{display:inline-block;width:21%;vertical-align:top}.bt-report-metric b{display:block;font-size:18px}.bt-report-progress-track{height:6px;background:#eee}.bt-report-progress-fill{height:6px;background:#27845b}@media print{body{margin:12mm}.bt-report-section,.bt-report-crop-card,.bt-report-metric{break-inside:avoid}}</style></head><body></body></html>');
+    doc.close();
+    doc.title = `Laporan ${btReportData.season?.name || "Bertunas"}`;
+    const heading = doc.createElement("h1"); heading.textContent = "Laporan Usaha Bertunas";
+    const subheading = doc.createElement("p"); subheading.textContent = `${btReportData.land?.name || ""} · ${btReportData.season?.name || ""}`;
+    doc.body.append(heading, subheading, clone);
+    setTimeout(() => { try { popup.print(); } catch (_) {} }, 350);
+  }
+
   function btReportEmpty(text) {
     const empty = document.createElement("p");
     empty.className = "bt-report-empty";
@@ -5281,7 +5603,6 @@ ${row.label}`))return;
     }
   }
 
-  function renderBtTunas(){const h=$("bt-tunas-summary");if(h)h.innerHTML='<p class="muted">Ringkasan Tunas mengikuti Musim Tanam aktif.</p>'; }
 
   // Bertunas events
   $("bertunas-select").addEventListener("change", () => loadBertunas($("bertunas-select").value).catch(showError));
@@ -5289,12 +5610,25 @@ ${row.label}`))return;
   $("bt-refresh").addEventListener("click", () => reloadBertunasForContext().catch(showError));
   $("bt-report-send").addEventListener("click", sendBtReport);
   $("bt-report-copy").addEventListener("click", copyBtReport);
+  $("bt-report-print").addEventListener("click", printBtReport);
+  $("bt-season-new").addEventListener("click", () => openBtManage("season"));
+  $("bt-season-finish").addEventListener("click", finishBtSeason);
+  $("bt-season-reopen").addEventListener("click", reopenBtSeason);
+  $("bt-crop-new").addEventListener("click", () => openBtManage("crop-create"));
+  $("bt-tunas-refresh").addEventListener("click", () => renderBtTunas());
+  $("bt-settings-edit").addEventListener("click", () => openBtManage("settings"));
+  $("bt-target-edit").addEventListener("click", () => openBtManage("target"));
+  $("bt-budget-add").addEventListener("click", () => openBtManage("budget-create"));
+  $("bt-admin-add").addEventListener("click", () => openBtManage("admin"));
+  $("bt-manage-close").addEventListener("click", () => $("bt-manage-dialog").close());
+  $("bt-manage-cancel").addEventListener("click", () => $("bt-manage-dialog").close());
+  $("bt-manage-form").addEventListener("submit", submitBtManage);
   $("bt-fab").onclick=()=>$("bt-fab-menu").hidden=!$("bt-fab-menu").hidden;document.querySelectorAll("[data-bt-create]").forEach(b=>b.onclick=()=>{$("bt-fab-menu").hidden=true;openBtCreate(b.dataset.btCreate);});
   $("bt-set-planting").onclick=async()=>{if(btIsAllCrops())return alert("Pilih satu tanaman terlebih dahulu.");const d=prompt("Tanggal tanam (YYYY-MM-DD):",btCurrentCrop()?.plantingDate||todayJakarta());if(d){await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanam`,{method:"POST",body:JSON.stringify({seasonId:btSelectedSeason(),cropId:btCropScope,date:d})});await reloadBertunasForContext();}};
   $("bt-close-dialog").addEventListener("click", () => $("bt-dialog").close());
   document.querySelectorAll(".subtab[data-bt-tab]").forEach(el => el.addEventListener("click", () => {
     document.querySelectorAll(".subtab[data-bt-tab]").forEach(x => x.classList.toggle("active", x === el));
-    for(const name of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+name+"-panel").hidden=name!==el.dataset.btTab;if(el.dataset.btTab==="laporan")renderBtReport().catch(showError);if(el.dataset.btTab==="tunas")renderBtTunas();
+    for(const name of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+name+"-panel").hidden=name!==el.dataset.btTab;if(el.dataset.btTab==="laporan")renderBtReport().catch(showError);if(el.dataset.btTab==="tunas")renderBtTunas().catch(showError);if(el.dataset.btTab==="pengaturan")renderBtSettings().catch(showError);
   }));
   $("bt-form").addEventListener("submit", async event => {
     event.preventDefault(); if (!btFormState) return; setStatus($("bt-form-status"), "Menyimpan…");

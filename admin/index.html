@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=3.2.57">
+  <link rel="stylesheet" href="./admin.css?v=3.2.58">
 </head>
 <body>
   <main class="shell">
@@ -292,8 +292,13 @@
               <label>Musim Tanam<select id="bt-season"></select></label>
               <span id="bt-scope-label" class="scope-pill">Semua tanaman</span>
             </div>
+            <div class="bt-management-row">
+              <button id="bt-season-new" class="ghost compact" type="button"><i class="fa-solid fa-calendar-plus"></i> Musim baru</button>
+              <button id="bt-season-finish" class="danger-soft compact" type="button"><i class="fa-solid fa-lock"></i> Selesaikan musim</button>
+              <button id="bt-season-reopen" class="ghost compact" type="button" hidden><i class="fa-solid fa-lock-open"></i> Buka kembali</button>
+            </div>
             <select id="bt-crop" hidden aria-hidden="true"></select>
-            <div class="section-head crop-head"><div><p class="eyebrow">Tanaman</p><h2>Semua tanaman</h2></div><span class="muted small">Ketuk tanaman untuk memfilter</span></div>
+            <div class="section-head crop-head"><div><p class="eyebrow">Tanaman</p><h2>Semua tanaman</h2></div><button id="bt-crop-new" class="primary compact" type="button"><i class="fa-solid fa-plus"></i> Tanaman</button></div>
             <div id="bt-crop-grid" class="crop-overview"></div>
           </section>
           <nav class="subtabs bt-sticky-tabs"><button class="subtab active" data-bt-tab="aktivitas"><i class="fa-solid fa-list-check"></i><span>Aktivitas</span></button><button class="subtab" data-bt-tab="jadwal"><i class="fa-solid fa-calendar-days"></i><span>Jadwal</span></button><button class="subtab" data-bt-tab="transaksi"><i class="fa-solid fa-coins"></i><span>Keuangan</span></button><button class="subtab" data-bt-tab="laporan"><i class="fa-solid fa-chart-pie"></i><span>Laporan</span></button><button class="subtab" data-bt-tab="tunas"><i class="fa-solid fa-seedling"></i><span>Tunas</span></button><button class="subtab" data-bt-tab="pengaturan"><i class="fa-solid fa-sliders"></i><span>Pengaturan</span></button></nav>
@@ -305,6 +310,7 @@
               <div><p class="eyebrow">Laporan usaha</p><h2>Laporan lengkap</h2></div>
               <div class="bt-report-actions">
                 <button id="bt-report-copy" class="ghost compact" type="button"><i class="fa-regular fa-copy"></i><span>Salin</span></button>
+                <button id="bt-report-print" class="ghost compact" type="button"><i class="fa-solid fa-file-pdf"></i><span>Cetak / PDF</span></button>
                 <button id="bt-report-send" class="primary compact" type="button"><i class="fa-brands fa-whatsapp"></i><span>Kirim WhatsApp</span></button>
               </div>
             </div>
@@ -313,8 +319,22 @@
             <div id="bt-report-summary" class="summary-grid four" aria-live="polite"></div>
             <div id="bt-report-details" class="bt-report-details" aria-live="polite"></div>
           </section>
-          <section class="panel bt-panel" id="bt-tunas-panel" hidden><div class="section-head"><div><p class="eyebrow">Pendanaan</p><h2>Tunas</h2></div></div><div id="bt-tunas-summary"></div></section>
-          <section class="panel bt-panel" id="bt-pengaturan-panel" hidden><div class="section-head"><div><p class="eyebrow">Bertunas</p><h2>Pengaturan</h2></div></div><button id="bt-set-planting" class="ghost" type="button">Atur tanggal tanam</button></section>
+          <section class="panel bt-panel" id="bt-tunas-panel" hidden>
+            <div class="section-head"><div><p class="eyebrow">Pendanaan dan investasi</p><h2>Tunas</h2></div><button id="bt-tunas-refresh" class="ghost compact" type="button">Muat ulang</button></div>
+            <div id="bt-tunas-summary"></div>
+            <p id="bt-tunas-status" class="status" aria-live="polite"></p>
+          </section>
+          <section class="panel bt-panel" id="bt-pengaturan-panel" hidden>
+            <div class="section-head"><div><p class="eyebrow">Bertunas</p><h2>Pengaturan dan administrasi</h2></div></div>
+            <div class="bt-settings-actions">
+              <button id="bt-settings-edit" class="ghost compact" type="button"><i class="fa-solid fa-sliders"></i> Pengaturan lahan</button>
+              <button id="bt-target-edit" class="ghost compact" type="button"><i class="fa-solid fa-bullseye"></i> Target</button>
+              <button id="bt-budget-add" class="primary compact" type="button"><i class="fa-solid fa-plus"></i> Anggaran</button>
+              <button id="bt-admin-add" class="ghost compact" type="button"><i class="fa-solid fa-user-plus"></i> Admin</button>
+            </div>
+            <div id="bt-settings-content" class="bt-settings-content"></div>
+            <p id="bt-settings-status" class="status" aria-live="polite"></p>
+          </section>
           <div class="bt-fab-wrap"><div id="bt-fab-menu" class="bt-fab-menu" hidden><button data-bt-create="activity" type="button">Aktivitas</button><button data-bt-create="expense" type="button">Biaya</button><button data-bt-create="harvest" type="button">Panen</button><button data-bt-create="schedule" type="button">Jadwal</button></div><button id="bt-fab" class="bt-fab" type="button"><i class="fa-solid fa-plus"></i></button></div>
         </section>
       </section>
@@ -1328,6 +1348,7 @@
   </dialog>
 
   <dialog id="bt-dialog"><form id="bt-form" method="dialog" class="dialog-form"><div class="section-head"><div><p class="eyebrow" id="bt-form-mode">Bertunas</p><h2 id="bt-form-title">Tambah data</h2></div><button id="bt-close-dialog" class="icon-button" type="button">×</button></div><div id="bt-fields" class="stack"></div><p id="bt-form-status" class="status"></p><button class="primary full" type="submit">Simpan</button></form></dialog>
+  <dialog id="bt-manage-dialog"><form id="bt-manage-form" method="dialog" class="dialog-form"><div class="section-head"><div><p class="eyebrow" id="bt-manage-eyebrow">Bertunas</p><h2 id="bt-manage-title">Kelola data</h2></div><button id="bt-manage-close" class="icon-button" type="button">×</button></div><div id="bt-manage-fields" class="stack"></div><p id="bt-manage-status" class="status" aria-live="polite"></p><div class="bt-manage-actions"><button id="bt-manage-cancel" class="ghost" type="button">Batal</button><button class="primary" type="submit">Simpan</button></div></form></dialog>
 
 
   <dialog id="gallery-upload-dialog">
@@ -1365,6 +1386,6 @@
   </dialog>
 
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=3.2.57" defer></script>
+  <script src="./admin.js?v=3.2.58" defer></script>
 </body>
 </html>

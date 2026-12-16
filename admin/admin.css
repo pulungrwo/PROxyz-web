@@ -2666,3 +2666,52 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
   #bertunas-view .bt-report-row{gap:7px}
   #bertunas-view .bt-report-row-label>span,#bertunas-view .bt-report-row>b{font-size:12px}
 }
+
+
+/* Bertunas management expansion V1.5.47 */
+#bertunas-view .bt-management-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:-5px}
+#bertunas-view .bt-management-row button,#bertunas-view .bt-settings-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px}
+#bertunas-view .crop-head{align-items:center;gap:10px}
+#bertunas-view .crop-head>button{flex:0 0 auto}
+#bertunas-view .crop-card-wrap{display:grid;gap:6px;min-width:0}
+#bertunas-view .crop-card-wrap-all{grid-column:1/-1}
+#bertunas-view .crop-card-wrap>.crop-card{width:100%;height:100%;min-width:0}
+#bertunas-view .crop-card.is-archived{opacity:.72;background:#f8fafc;border-style:dashed}
+#bertunas-view .crop-card-actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+#bertunas-view .crop-card-actions button{min-height:30px;padding:5px 10px;font-size:11px}
+#bertunas-view .bt-settings-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+#bertunas-view .bt-settings-content{display:grid;gap:12px}
+#bertunas-view .bt-settings-section{min-width:0;border:1px solid #e6eaf0;border-radius:15px;padding:13px;background:#fff}
+#bertunas-view .bt-settings-section h3{margin:0 0 9px;font-size:14px;color:#101828}
+#bertunas-view .bt-simple-row{display:flex;align-items:center;justify-content:space-between;gap:9px;min-width:0;padding:9px 0;border-bottom:1px solid #f0f2f5}
+#bertunas-view .bt-simple-row:last-child{border-bottom:0}
+#bertunas-view .bt-simple-row-info{display:grid;gap:3px;min-width:0}
+#bertunas-view .bt-simple-row-info strong{font-size:13px;color:#344054;overflow-wrap:anywhere}
+#bertunas-view .bt-simple-row-info small{font-size:11px;line-height:1.35;color:#98a2b3;overflow-wrap:anywhere}
+#bertunas-view .bt-simple-row-side{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap;min-width:0;text-align:right}
+#bertunas-view .bt-simple-row-side>b{font-size:12px;color:#101828;overflow-wrap:anywhere}
+#bertunas-view .bt-simple-row button{font-size:10px;min-height:29px;padding:4px 8px}
+#bertunas-view .bt-tunas-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#bertunas-view .bt-tunas-metric{display:grid;gap:6px;min-width:0;padding:12px;border:1px solid #e6eaf0;border-radius:13px;background:#f8fafc}
+#bertunas-view .bt-tunas-metric span{font-size:11px;color:#667085}
+#bertunas-view .bt-tunas-metric b{font-size:17px;color:#101828;overflow-wrap:anywhere}
+#bt-manage-dialog{width:min(560px,calc(100% - 24px));max-height:88dvh;border:0;border-radius:18px;padding:0;box-shadow:0 18px 60px rgba(16,24,40,.25)}
+#bt-manage-dialog::backdrop{background:rgba(16,24,40,.55);backdrop-filter:blur(2px)}
+#bt-manage-dialog .dialog-form{display:grid;gap:14px;padding:18px;max-height:88dvh;overflow:auto}
+#bt-manage-dialog .bt-manage-field{display:grid;gap:6px;font-size:13px;font-weight:700;color:#344054}
+#bt-manage-dialog .bt-manage-field>input,#bt-manage-dialog .bt-manage-field>select,#bt-manage-dialog .bt-manage-field>textarea{width:100%;min-height:43px;border:1px solid #d0d5dd;border-radius:11px;padding:10px 12px;background:#fff;color:#101828;font:inherit;font-weight:500}
+#bt-manage-dialog .bt-manage-field>input[type=checkbox]{width:20px;min-height:20px;justify-self:start;accent-color:#176b49}
+#bt-manage-dialog .bt-manage-field small{font-size:11px;font-weight:400;color:#667085;line-height:1.4}
+#bt-manage-dialog .bt-manage-actions{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-18px;padding:12px 0 0;background:#fff}
+@media(max-width:600px){
+  #bertunas-view .bt-management-row button{flex:1 1 auto;font-size:11px;padding:8px 9px}
+  #bertunas-view .crop-head>button{font-size:11px;padding:8px 10px}
+  #bertunas-view .bt-simple-row{align-items:flex-start;flex-wrap:wrap}
+  #bertunas-view .bt-simple-row-side{width:100%;justify-content:flex-start;text-align:left}
+  #bertunas-view .bt-tunas-metric{padding:10px}
+  #bertunas-view .bt-tunas-metric b{font-size:15px}
+  #bt-manage-dialog .dialog-form{padding:15px}
+}
+@media print{
+  #bertunas-view .bt-report-actions{display:none!important}
+}

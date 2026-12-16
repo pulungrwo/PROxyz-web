@@ -1,6 +1,6 @@
 {
-  "version": "1.5.46",
-  "updatedAt": "2026-12-16T21:45:00+07:00",
+  "version": "1.5.47",
+  "updatedAt": "2026-12-16T22:12:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -238,6 +238,12 @@
     "admin-cache-bust-v3256",
     "bertunas-report-detail-v1546",
     "bertunas-report-whatsapp-send-v1546",
-    "bertunas-crop-hst-single-display-v1546"
+    "bertunas-crop-hst-single-display-v1546",
+    "bertunas-season-create-finalize-reopen-web-v1547",
+    "bertunas-crop-create-edit-archive-restore-web-v1547",
+    "bertunas-budget-target-management-web-v1547",
+    "bertunas-tunas-investor-and-settlement-web-v1547",
+    "bertunas-land-settings-admin-management-web-v1547",
+    "bertunas-report-print-pdf-v1547"
   ]
 }
