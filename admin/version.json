@@ -1,6 +1,6 @@
 {
-  "version": "1.5.45",
-  "updatedAt": "2026-12-16T21:12:00+07:00",
+  "version": "1.5.46",
+  "updatedAt": "2026-12-16T21:45:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -235,6 +235,9 @@
     "bertunas-report-contrast-fix-v1545",
     "bertunas-mobile-crop-card-refinement-v1545",
     "bertunas-report-context-and-metric-render-v1545",
-    "admin-cache-bust-v3256"
+    "admin-cache-bust-v3256",
+    "bertunas-report-detail-v1546",
+    "bertunas-report-whatsapp-send-v1546",
+    "bertunas-crop-hst-single-display-v1546"
   ]
 }

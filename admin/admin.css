@@ -2614,3 +2614,55 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
   #bertunas-view #bt-report-summary{gap:8px}
   #bertunas-view #bt-report-summary>.bt-report-metric{padding:10px}
 }
+
+
+/* Bertunas report detail v1.5.46 */
+#bertunas-view .bt-report-head{align-items:center;gap:10px;flex-wrap:wrap}
+#bertunas-view .bt-report-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#bertunas-view .bt-report-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#bertunas-view #bt-report-send{background:#173b2b;color:#fff}
+#bertunas-view #bt-report-send:disabled{opacity:.65;cursor:wait}
+#bertunas-view .bt-report-context{margin:0 0 10px;padding:10px 12px;background:#f8fafc;border:1px solid #eef1f4;border-radius:12px;line-height:1.5}
+#bertunas-view #bt-report-summary{margin:8px 0 14px}
+#bertunas-view .bt-report-details{display:grid;gap:12px;margin-top:12px}
+#bertunas-view .bt-report-section{min-width:0;border:1px solid #e6eaf0;border-radius:16px;padding:14px;background:#fff}
+#bertunas-view .bt-report-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+#bertunas-view .bt-report-section-head h3{margin:0;font-size:15px;color:#101828}
+#bertunas-view .bt-report-section-head>span{font-size:11px;color:#98a2b3;text-align:right}
+#bertunas-view .bt-report-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0f2f5;min-width:0}
+#bertunas-view .bt-report-row:last-child{border-bottom:0}
+#bertunas-view .bt-report-row-label{display:grid;gap:3px;min-width:0}
+#bertunas-view .bt-report-row-label>span{font-size:13px;color:#475467;overflow-wrap:anywhere}
+#bertunas-view .bt-report-row-label small{font-size:11px;color:#98a2b3;line-height:1.35}
+#bertunas-view .bt-report-row>b{font-size:13px;color:#101828;text-align:right;overflow-wrap:anywhere}
+#bertunas-view .bt-report-row.is-positive>b{color:#067647}
+#bertunas-view .bt-report-row.is-negative>b{color:#b42318}
+#bertunas-view .bt-report-crop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#bertunas-view .bt-report-crop-card{min-width:0;border:1px solid #e6eaf0;border-radius:13px;padding:11px;background:#f9fbfa}
+#bertunas-view .bt-report-crop-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#bertunas-view .bt-report-crop-top strong{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#bertunas-view .bt-report-status-pill{flex:0 0 auto;border-radius:999px;padding:4px 7px;background:#ecfdf3;color:#067647;font-size:10px;font-weight:800}
+#bertunas-view .bt-report-crop-card>p{margin:6px 0 9px}
+#bertunas-view .bt-report-crop-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#bertunas-view .bt-report-crop-stats>div{display:grid;gap:3px;background:#fff;border:1px solid #eff2f4;border-radius:9px;padding:7px}
+#bertunas-view .bt-report-crop-stats span{font-size:10px;color:#98a2b3}
+#bertunas-view .bt-report-crop-stats b{font-size:12px;color:#101828;overflow-wrap:anywhere}
+#bertunas-view .bt-report-crop-foot{font-size:10px;line-height:1.4;color:#667085;margin:9px 0 0!important}
+#bertunas-view .bt-report-inline-note{margin:10px 0 0;padding:9px 10px;border-radius:10px;background:#f8fafc;color:#667085;font-size:11px;line-height:1.5}
+#bertunas-view .bt-report-empty{margin:0;padding:12px;border-radius:11px;background:#f8fafc;color:#98a2b3;font-size:12px;text-align:center}
+#bertunas-view .bt-report-progress-list{display:grid;gap:9px;margin-top:12px;padding-top:10px;border-top:1px solid #f0f2f5}
+#bertunas-view .bt-report-progress-item{display:grid;gap:5px}
+#bertunas-view .bt-report-progress-item>span{font-size:11px;color:#667085}
+#bertunas-view .bt-report-progress-track{height:7px;border-radius:999px;background:#edf1f3;overflow:hidden}
+#bertunas-view .bt-report-progress-fill{height:100%;border-radius:999px;background:#27845b}
+@media(max-width:640px){
+  #bertunas-view .bt-report-head{align-items:flex-start}
+  #bertunas-view .bt-report-actions{width:100%}
+  #bertunas-view .bt-report-actions button{flex:1;padding:10px 9px;font-size:12px}
+  #bertunas-view .bt-report-section{padding:12px}
+  #bertunas-view .bt-report-crop-grid{grid-template-columns:1fr}
+}
+@media(max-width:380px){
+  #bertunas-view .bt-report-row{gap:7px}
+  #bertunas-view .bt-report-row-label>span,#bertunas-view .bt-report-row>b{font-size:12px}
+}

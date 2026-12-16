@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.45";
+  const ADMIN_BUILD = "1.5.46";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -77,6 +77,8 @@
   let btSchedules = [];
   let btFormState = null;
   let btCropScope = "__all__";
+  let btReportData = null;
+  let btReportMessage = "";
 
   // Galeri
   let activeGallery = "";
@@ -2118,9 +2120,8 @@
     }));
     for (const crop of crops) {
       const currentHst = btCropCurrentHst(crop);
-      const planting = crop.plantingDate
-        ? ` · tanam ${crop.plantingDate}${currentHst === null ? "" : ` · ${btHstLabel(currentHst)}`}`
-        : "";
+      // HST cukup ditampilkan sekali pada lingkaran; subjudul hanya memuat tanggal tanam.
+      const planting = crop.plantingDate ? ` · tanam ${crop.plantingDate}` : "";
       grid.appendChild(makeBtCropCard({
         id: crop.id,
         title: crop.komoditas,
@@ -4992,51 +4993,308 @@ ${row.label}`))return;
     } catch (error) { setStatus($("form-status"), error.message, "error"); }
   });
 
-  function renderBtReport() {
-    const host = $("bt-report-summary");
-    if (!host) return;
-
-    const summary = btIsAllCrops()
-      ? (btDetail?.summary || {})
-      : (btDetail?.cropSummary || btCurrentCrop()?.summary || {});
-    const profit = Number(summary.profit ?? summary.profitBeforeShared ?? 0) || 0;
-    const context = $("bt-report-context");
-    if (context) {
-      context.textContent = `Ringkasan ${btScopeLabel()}. Angka mengikuti musim dan tanaman yang sedang dipilih.`;
+  function btReportSection(title, subtitle = "") {
+    const section = document.createElement("section");
+    section.className = "bt-report-section";
+    const head = document.createElement("div");
+    head.className = "bt-report-section-head";
+    const heading = document.createElement("h3");
+    heading.textContent = title;
+    head.appendChild(heading);
+    if (subtitle) {
+      const note = document.createElement("span");
+      note.textContent = subtitle;
+      head.appendChild(note);
     }
+    section.appendChild(head);
+    return section;
+  }
 
-    const metrics = [
-      { label: "Total biaya", value: rupiah.format(Number(summary.expense || 0) || 0) },
-      { label: "Omzet", value: rupiah.format(Number(summary.revenue ?? summary.harvestRevenue ?? 0) || 0) },
-      { label: "Laba / rugi", value: rupiah.format(profit), tone: profit > 0 ? "positive" : profit < 0 ? "negative" : "neutral" },
-      { label: "Total panen", value: `${number.format(Number(summary.weightKg || 0) || 0)} kg` }
-    ];
+  function btReportRow(labelText, valueText, detailText = "", tone = "") {
+    const row = document.createElement("div");
+    row.className = `bt-report-row${tone ? ` is-${tone}` : ""}`;
+    const left = document.createElement("div");
+    left.className = "bt-report-row-label";
+    const label = document.createElement("span");
+    label.textContent = labelText;
+    left.appendChild(label);
+    if (detailText) {
+      const detail = document.createElement("small");
+      detail.textContent = detailText;
+      left.appendChild(detail);
+    }
+    const value = document.createElement("b");
+    value.textContent = valueText;
+    row.append(left, value);
+    return row;
+  }
 
+  function btReportEmpty(text) {
+    const empty = document.createElement("p");
+    empty.className = "bt-report-empty";
+    empty.textContent = text;
+    return empty;
+  }
+
+  function renderBtReportDetails(data) {
+    const host = $("bt-report-details");
+    if (!host) return;
     host.replaceChildren();
-    for (const metric of metrics) {
-      const card = document.createElement("div");
-      card.className = "bt-report-metric";
-      const label = document.createElement("span");
-      label.textContent = metric.label;
-      const value = document.createElement("b");
-      value.className = `bt-report-value${metric.tone ? ` is-${metric.tone}` : ""}`;
-      value.textContent = metric.value;
-      card.append(label, value);
-      host.appendChild(card);
+    const s = data.summary || {};
+    const financial = btReportSection("Rincian keuangan", "Seluruh transaksi dalam musim terpilih");
+    [
+      ["Modal masuk", rupiah.format(s.capital || 0)],
+      ["Biaya usaha", rupiah.format(s.expense || 0), `${number.format(s.expenseCount || 0)} transaksi biaya`],
+      ["Pendapatan panen", rupiah.format(s.harvestRevenue || 0)],
+      ["Pendapatan lain", rupiah.format(s.otherIncome || 0)],
+      ["Total pendapatan", rupiah.format(s.revenue || 0)],
+      ["Kas tercatat", rupiah.format(s.cash || 0)],
+      ["Modal belum terpakai", rupiah.format(s.unusedCapital || 0)],
+      [s.profit >= 0 ? "Laba usaha" : "Rugi usaha", rupiah.format(Math.abs(s.profit || 0)), "Pendapatan dikurangi biaya", s.profit > 0 ? "positive" : s.profit < 0 ? "negative" : ""]
+    ].forEach(row => financial.appendChild(btReportRow(...row)));
+    host.appendChild(financial);
+
+    const expenses = btReportSection("Rincian biaya", `${(data.expenseBreakdown || []).length} kategori biaya`);
+    if (!(data.expenseBreakdown || []).length) expenses.appendChild(btReportEmpty("Belum ada biaya yang tercatat pada musim ini."));
+    else (data.expenseBreakdown || []).forEach(item => {
+      expenses.appendChild(btReportRow(item.category || "Lainnya", rupiah.format(item.total || 0), `${number.format(item.count || 0)} transaksi · ${number.format(item.percent || 0)}% dari total biaya`));
+    });
+    host.appendChild(expenses);
+
+    const harvest = data.harvest || {};
+    const harvestSection = btReportSection("Panen dan produktivitas", "Akumulasi seluruh tanaman pada musim ini");
+    [
+      ["Jumlah pencatatan panen", `${number.format(harvest.count || 0)} kali`],
+      ["Total berat panen", `${number.format(harvest.weightKg || 0)} kg`],
+      ["Nilai penjualan panen", rupiah.format(harvest.revenue || 0)],
+      ["Rata-rata harga jual", `${rupiah.format(harvest.averagePrice || 0)}/kg`],
+      ["Biaya tercatat per kg", `${rupiah.format(harvest.expensePerKg || 0)}/kg`],
+      ["Laba/rugi per kg", `${rupiah.format(Math.abs(harvest.profitPerKg || 0))}/kg`, "Berdasarkan biaya dan pendapatan yang tercatat", (harvest.profitPerKg || 0) > 0 ? "positive" : (harvest.profitPerKg || 0) < 0 ? "negative" : ""]
+    ].forEach(row => harvestSection.appendChild(btReportRow(...row)));
+    host.appendChild(harvestSection);
+
+    const cropsSection = btReportSection("Kinerja setiap tanaman", `${(data.crops || []).length} tanaman pada musim terpilih`);
+    const cropGrid = document.createElement("div");
+    cropGrid.className = "bt-report-crop-grid";
+    if (!(data.crops || []).length) cropGrid.appendChild(btReportEmpty("Belum ada tanaman pada musim ini."));
+    (data.crops || []).forEach(crop => {
+      const card = document.createElement("article");
+      card.className = "bt-report-crop-card";
+      const top = document.createElement("div");
+      top.className = "bt-report-crop-top";
+      const title = document.createElement("strong");
+      title.textContent = crop.name || "Tanaman";
+      const status = document.createElement("span");
+      status.className = "bt-report-status-pill";
+      status.textContent = crop.status || "aktif";
+      top.append(title, status);
+      const meta = document.createElement("p");
+      meta.className = "muted small";
+      const planting = crop.plantingDate ? `Tanam ${crop.plantingDate}` : "Tanggal tanam belum diatur";
+      const hst = crop.hst === null || crop.hst === undefined ? "" : ` · ${btHstLabel(crop.hst)}`;
+      meta.textContent = `${planting}${hst}`;
+      const stats = document.createElement("div");
+      stats.className = "bt-report-crop-stats";
+      [
+        ["Biaya", rupiah.format(crop.expense || 0)],
+        ["Panen", `${number.format(crop.weightKg || 0)} kg`],
+        ["Omzet panen", rupiah.format(crop.revenue || 0)],
+        ["Laba/rugi", rupiah.format(Math.abs(crop.profit || 0))]
+      ].forEach(([labelText, valueText]) => {
+        const item = document.createElement("div");
+        const label = document.createElement("span");
+        label.textContent = labelText;
+        const value = document.createElement("b");
+        value.textContent = valueText;
+        item.append(label, value);
+        stats.appendChild(item);
+      });
+      const foot = document.createElement("p");
+      foot.className = "bt-report-crop-foot";
+      foot.textContent = `${number.format(crop.harvestCount || 0)} panen · ${number.format(crop.activityCount || 0)} aktivitas · ${number.format(crop.schedule?.pending || 0)} jadwal aktif · ${number.format(crop.schedule?.done || 0)} selesai`;
+      card.append(top, meta, stats, foot);
+      cropGrid.appendChild(card);
+    });
+    cropsSection.appendChild(cropGrid);
+    host.appendChild(cropsSection);
+
+    const cultivation = data.cultivation || {};
+    const cultureSection = btReportSection("Aktivitas dan jadwal", "Perkembangan pekerjaan budidaya");
+    const schedule = cultivation.schedule || {};
+    [
+      ["Total aktivitas", `${number.format(cultivation.activityCount || 0)} aktivitas`],
+      ["Total jadwal", `${number.format(schedule.total || 0)} jadwal`],
+      ["Jadwal aktif", `${number.format(schedule.pending || 0)} jadwal`],
+      ["Jadwal selesai", `${number.format(schedule.done || 0)} jadwal`],
+      ["Jadwal dilewati", `${number.format(schedule.skipped || 0)} jadwal`],
+      ["Jadwal terlambat", `${number.format(schedule.overdue || 0)} jadwal`, "Perlu ditindaklanjuti", (schedule.overdue || 0) > 0 ? "negative" : ""]
+    ].forEach(row => cultureSection.appendChild(btReportRow(...row)));
+    const groups = cultivation.activityBreakdown || [];
+    if (groups.length) {
+      const groupNote = document.createElement("p");
+      groupNote.className = "bt-report-inline-note";
+      groupNote.textContent = `Jenis aktivitas: ${groups.map(item => `${item.category} (${item.count})`).join(" · ")}`;
+      cultureSection.appendChild(groupNote);
+    }
+    host.appendChild(cultureSection);
+
+    const budget = data.budget || {};
+    const targets = data.targets || {};
+    const progress = data.targetProgress || {};
+    const targetSection = btReportSection("Anggaran dan target", "Membandingkan rencana dengan realisasi");
+    [
+      ["Anggaran biaya", budget.planned > 0 ? rupiah.format(budget.planned) : "Belum diatur"],
+      ["Realisasi biaya", rupiah.format(budget.actual || 0)],
+      ["Sisa anggaran", budget.planned > 0 ? rupiah.format(budget.remaining || 0) : "—"],
+      ["Penggunaan anggaran", budget.planned > 0 ? `${number.format(budget.usagePercent || 0)}%` : "—"],
+      ["Target panen", targets.harvestKg > 0 ? `${number.format(targets.harvestKg)} kg` : "Belum diatur"],
+      ["Target omzet", targets.revenue > 0 ? rupiah.format(targets.revenue) : "Belum diatur"],
+      ["Target laba", targets.profit > 0 ? rupiah.format(targets.profit) : "Belum diatur"]
+    ].forEach(row => targetSection.appendChild(btReportRow(...row)));
+    const actualProgress = progress.percent || {};
+    const progressRows = [
+      ["Panen", actualProgress.harvestKg],
+      ["Omzet", actualProgress.revenue],
+      ["Laba", actualProgress.profit],
+      ["Biaya", actualProgress.expense]
+    ].filter(([, value]) => value !== null && value !== undefined && Number.isFinite(Number(value)));
+    if (progressRows.length) {
+      const progressWrap = document.createElement("div");
+      progressWrap.className = "bt-report-progress-list";
+      progressRows.forEach(([labelText, value]) => {
+        const line = document.createElement("div");
+        line.className = "bt-report-progress-item";
+        const label = document.createElement("span");
+        label.textContent = `${labelText} · ${number.format(value)}%`;
+        const track = document.createElement("div");
+        track.className = "bt-report-progress-track";
+        const fill = document.createElement("div");
+        fill.className = "bt-report-progress-fill";
+        fill.style.width = `${Math.max(0, Math.min(100, Number(value)))}%`;
+        track.appendChild(fill);
+        line.append(label, track);
+        progressWrap.appendChild(line);
+      });
+      targetSection.appendChild(progressWrap);
+    }
+    host.appendChild(targetSection);
+
+    const recentTransactions = data.latestTransactions || [];
+    const txSection = btReportSection("Transaksi terbaru", "Maksimal 8 transaksi terakhir pada musim ini");
+    if (!recentTransactions.length) txSection.appendChild(btReportEmpty("Belum ada transaksi keuangan."));
+    recentTransactions.forEach(row => {
+      const isIn = ["capital", "harvest", "income"].includes(row.type);
+      const label = row.type === "capital" ? "Modal" : row.type === "harvest" ? `Panen ${number.format(row.weightKg || 0)} kg` : row.type === "income" ? "Pendapatan lain" : (row.category || "Biaya");
+      txSection.appendChild(btReportRow(`${row.date || "Tanggal tidak tersedia"} · ${label}`, rupiah.format(row.amount || 0), `${row.cropName || "Umum / Lahan"}${row.description ? ` · ${row.description}` : ""}`, isIn ? "positive" : "negative"));
+    });
+    host.appendChild(txSection);
+
+    const recentActivities = data.latestActivities || [];
+    const activitySection = btReportSection("Aktivitas budidaya terbaru", "Maksimal 8 aktivitas terakhir");
+    if (!recentActivities.length) activitySection.appendChild(btReportEmpty("Belum ada aktivitas budidaya."));
+    recentActivities.forEach(row => {
+      activitySection.appendChild(btReportRow(`${row.date || "Tanggal tidak tersedia"} · ${row.category || "Aktivitas"}`, row.description || "Tanpa keterangan", `${row.cropName || "Umum / Lahan"}${row.note ? ` · ${row.note}` : ""}`));
+    });
+    host.appendChild(activitySection);
+  }
+
+  async function renderBtReport() {
+    const host = $("bt-report-summary");
+    const detailHost = $("bt-report-details");
+    if (!host || !detailHost || !activeBertunas) return;
+    host.replaceChildren();
+    detailHost.replaceChildren();
+    const seasonId = btSelectedSeason();
+    const context = $("bt-report-context");
+    const status = $("bt-report-status");
+    setStatus(status, "Memuat laporan lengkap…");
+    if (context) context.textContent = `Laporan lengkap ${btCurrentSeason()?.nama || "musim terpilih"}. Seluruh tanaman, transaksi, biaya, panen, aktivitas, dan jadwal pada musim ini dihitung bersama.`;
+
+    try {
+      const query = new URLSearchParams();
+      if (seasonId) query.set("season", seasonId);
+      const response = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/laporan?${query}`);
+      const data = response.laporan || {};
+      btReportData = data;
+      btReportMessage = response.pesan || "";
+      const summary = data.summary || {};
+      const profit = Number(summary.profit || 0);
+      const metrics = [
+        { label: "Total biaya", value: rupiah.format(summary.expense || 0) },
+        { label: "Total pendapatan", value: rupiah.format(summary.revenue || 0) },
+        { label: profit >= 0 ? "Laba usaha" : "Rugi usaha", value: rupiah.format(Math.abs(profit)), tone: profit > 0 ? "positive" : profit < 0 ? "negative" : "neutral" },
+        { label: "Total panen", value: `${number.format(summary.weightKg || 0)} kg` }
+      ];
+      for (const metric of metrics) {
+        const card = document.createElement("div");
+        card.className = "bt-report-metric";
+        const label = document.createElement("span");
+        label.textContent = metric.label;
+        const value = document.createElement("b");
+        value.className = `bt-report-value${metric.tone ? ` is-${metric.tone}` : ""}`;
+        value.textContent = metric.value;
+        card.append(label, value);
+        host.appendChild(card);
+      }
+      renderBtReportDetails(data);
+      setStatus(status, `Laporan ${data.season?.name || "musim"} berhasil dimuat.`, "success");
+    } catch (error) {
+      btReportData = null;
+      btReportMessage = "";
+      setStatus(status, error.message || "Laporan gagal dimuat.", "error");
+      throw error;
     }
   }
+
+  async function sendBtReport() {
+    const sendButton = $("bt-report-send");
+    const status = $("bt-report-status");
+    if (!activeBertunas || !btSelectedSeason()) return setStatus(status, "Pilih musim terlebih dahulu.", "error");
+    sendButton.disabled = true;
+    const original = sendButton.innerHTML;
+    sendButton.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Mengirim…</span>';
+    setStatus(status, "Mengirim laporan lengkap ke WhatsApp akun yang sedang login…");
+    try {
+      const result = await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/laporan/kirim`, {
+        method: "POST",
+        body: JSON.stringify({ seasonId: btSelectedSeason() })
+      });
+      setStatus(status, result.message || "Laporan berhasil dikirim ke WhatsApp.", "success");
+    } catch (error) {
+      setStatus(status, error.message || "Laporan gagal dikirim.", "error");
+    } finally {
+      sendButton.disabled = false;
+      sendButton.innerHTML = original;
+    }
+  }
+
+  async function copyBtReport() {
+    const status = $("bt-report-status");
+    try {
+      if (!btReportMessage) await renderBtReport();
+      if (!btReportMessage) throw new Error("Isi laporan belum tersedia.");
+      if (!navigator.clipboard?.writeText) throw new Error("Fitur salin tidak tersedia pada browser ini.");
+      await navigator.clipboard.writeText(btReportMessage);
+      setStatus(status, "Teks laporan lengkap berhasil disalin.", "success");
+    } catch (error) {
+      setStatus(status, error.message || "Laporan gagal disalin.", "error");
+    }
+  }
+
   function renderBtTunas(){const h=$("bt-tunas-summary");if(h)h.innerHTML='<p class="muted">Ringkasan Tunas mengikuti Musim Tanam aktif.</p>'; }
 
   // Bertunas events
   $("bertunas-select").addEventListener("change", () => loadBertunas($("bertunas-select").value).catch(showError));
   $("bt-season").addEventListener("change", () => reloadBertunasForContext({ resetCrop: true }).catch(showError));
   $("bt-refresh").addEventListener("click", () => reloadBertunasForContext().catch(showError));
+  $("bt-report-send").addEventListener("click", sendBtReport);
+  $("bt-report-copy").addEventListener("click", copyBtReport);
   $("bt-fab").onclick=()=>$("bt-fab-menu").hidden=!$("bt-fab-menu").hidden;document.querySelectorAll("[data-bt-create]").forEach(b=>b.onclick=()=>{$("bt-fab-menu").hidden=true;openBtCreate(b.dataset.btCreate);});
   $("bt-set-planting").onclick=async()=>{if(btIsAllCrops())return alert("Pilih satu tanaman terlebih dahulu.");const d=prompt("Tanggal tanam (YYYY-MM-DD):",btCurrentCrop()?.plantingDate||todayJakarta());if(d){await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanam`,{method:"POST",body:JSON.stringify({seasonId:btSelectedSeason(),cropId:btCropScope,date:d})});await reloadBertunasForContext();}};
   $("bt-close-dialog").addEventListener("click", () => $("bt-dialog").close());
   document.querySelectorAll(".subtab[data-bt-tab]").forEach(el => el.addEventListener("click", () => {
     document.querySelectorAll(".subtab[data-bt-tab]").forEach(x => x.classList.toggle("active", x === el));
-    for(const name of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+name+"-panel").hidden=name!==el.dataset.btTab;if(el.dataset.btTab==="laporan")renderBtReport();if(el.dataset.btTab==="tunas")renderBtTunas();
+    for(const name of ["transaksi","aktivitas","jadwal","laporan","tunas","pengaturan"])$("bt-"+name+"-panel").hidden=name!==el.dataset.btTab;if(el.dataset.btTab==="laporan")renderBtReport().catch(showError);if(el.dataset.btTab==="tunas")renderBtTunas();
   }));
   $("bt-form").addEventListener("submit", async event => {
     event.preventDefault(); if (!btFormState) return; setStatus($("bt-form-status"), "Menyimpan…");
