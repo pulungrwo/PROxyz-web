@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.44";
+  const ADMIN_BUILD = "1.5.45";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -2064,7 +2064,16 @@
     const badge = document.createElement("span");
     badge.className = "crop-status";
     badge.textContent = active ? "Dilihat" : (all ? "Semua" : "Buka");
-    top.append(names, badge); if(!all&&hst!==null){const h=document.createElement("span");h.className="crop-hst-orb";h.innerHTML=`<b>${number.format(hst)}</b><small>HST</small>`;top.appendChild(h);}
+    const trailing = document.createElement("div");
+    trailing.className = "crop-card-trailing";
+    trailing.appendChild(badge);
+    if (!all && hst !== null) {
+      const h = document.createElement("span");
+      h.className = "crop-hst-orb";
+      h.innerHTML = `<b>${number.format(hst)}</b><small>HST</small>`;
+      trailing.appendChild(h);
+    }
+    top.append(names, trailing);
 
     const stats = document.createElement("div");
     stats.className = "crop-card-stats";
@@ -4983,7 +4992,39 @@ ${row.label}`))return;
     } catch (error) { setStatus($("form-status"), error.message, "error"); }
   });
 
-  function renderBtReport(){const h=$("bt-report-summary"),x=btIsAllCrops()?(btDetail?.summary||{}):(btDetail?.cropSummary||{});if(h)h.innerHTML=[["Biaya",rupiah.format(x.expense||0)],["Omzet",rupiah.format(x.revenue??x.harvestRevenue??0)],["Laba",rupiah.format(x.profit??x.profitBeforeShared??0)],["Panen",`${number.format(x.weightKg||0)} kg`]].map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");}
+  function renderBtReport() {
+    const host = $("bt-report-summary");
+    if (!host) return;
+
+    const summary = btIsAllCrops()
+      ? (btDetail?.summary || {})
+      : (btDetail?.cropSummary || btCurrentCrop()?.summary || {});
+    const profit = Number(summary.profit ?? summary.profitBeforeShared ?? 0) || 0;
+    const context = $("bt-report-context");
+    if (context) {
+      context.textContent = `Ringkasan ${btScopeLabel()}. Angka mengikuti musim dan tanaman yang sedang dipilih.`;
+    }
+
+    const metrics = [
+      { label: "Total biaya", value: rupiah.format(Number(summary.expense || 0) || 0) },
+      { label: "Omzet", value: rupiah.format(Number(summary.revenue ?? summary.harvestRevenue ?? 0) || 0) },
+      { label: "Laba / rugi", value: rupiah.format(profit), tone: profit > 0 ? "positive" : profit < 0 ? "negative" : "neutral" },
+      { label: "Total panen", value: `${number.format(Number(summary.weightKg || 0) || 0)} kg` }
+    ];
+
+    host.replaceChildren();
+    for (const metric of metrics) {
+      const card = document.createElement("div");
+      card.className = "bt-report-metric";
+      const label = document.createElement("span");
+      label.textContent = metric.label;
+      const value = document.createElement("b");
+      value.className = `bt-report-value${metric.tone ? ` is-${metric.tone}` : ""}`;
+      value.textContent = metric.value;
+      card.append(label, value);
+      host.appendChild(card);
+    }
+  }
   function renderBtTunas(){const h=$("bt-tunas-summary");if(h)h.innerHTML='<p class="muted">Ringkasan Tunas mengikuti Musim Tanam aktif.</p>'; }
 
   // Bertunas events

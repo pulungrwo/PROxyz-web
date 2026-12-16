@@ -10,7 +10,7 @@
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=3.2.55">
+  <link rel="stylesheet" href="./admin.css?v=3.2.56">
 </head>
 <body>
   <main class="shell">
@@ -300,7 +300,7 @@
           <section class="panel bt-panel" id="bt-transaksi-panel"><div class="section-head"><div><p class="eyebrow">Keuangan</p><h2>Transaksi</h2></div><div class="section-tools"><span id="bt-tx-count" class="muted small">0 data</span><button id="bt-refresh" class="ghost compact">Muat ulang</button></div></div><div id="bt-transactions" class="list-stack"></div></section>
           <section class="panel bt-panel" id="bt-aktivitas-panel" hidden><div class="section-head"><div><p class="eyebrow">Budidaya</p><h2>Aktivitas</h2></div><span id="bt-activity-count" class="muted small">0 aktivitas</span></div><div id="bt-activities" class="list-stack"></div></section>
           <section class="panel bt-panel" id="bt-jadwal-panel" hidden><div class="section-head"><div><p class="eyebrow">Rencana</p><h2>Jadwal</h2></div><span id="bt-schedule-count" class="muted small">0 jadwal</span></div><div id="bt-schedules" class="list-stack"></div></section>
-          <section class="panel bt-panel" id="bt-laporan-panel" hidden><div class="section-head"><div><p class="eyebrow">Ringkasan</p><h2>Laporan</h2></div></div><div id="bt-report-summary" class="summary-grid four"></div></section>
+          <section class="panel bt-panel" id="bt-laporan-panel" hidden><div class="section-head"><div><p class="eyebrow">Ringkasan usaha</p><h2>Laporan</h2></div></div><p id="bt-report-context" class="bt-report-context muted small" aria-live="polite">Ringkasan musim dan tanaman yang dipilih.</p><div id="bt-report-summary" class="summary-grid four" aria-live="polite"></div></section>
           <section class="panel bt-panel" id="bt-tunas-panel" hidden><div class="section-head"><div><p class="eyebrow">Pendanaan</p><h2>Tunas</h2></div></div><div id="bt-tunas-summary"></div></section>
           <section class="panel bt-panel" id="bt-pengaturan-panel" hidden><div class="section-head"><div><p class="eyebrow">Bertunas</p><h2>Pengaturan</h2></div></div><button id="bt-set-planting" class="ghost" type="button">Atur tanggal tanam</button></section>
           <div class="bt-fab-wrap"><div id="bt-fab-menu" class="bt-fab-menu" hidden><button data-bt-create="activity" type="button">Aktivitas</button><button data-bt-create="expense" type="button">Biaya</button><button data-bt-create="harvest" type="button">Panen</button><button data-bt-create="schedule" type="button">Jadwal</button></div><button id="bt-fab" class="bt-fab" type="button"><i class="fa-solid fa-plus"></i></button></div>
@@ -1353,6 +1353,6 @@
   </dialog>
 
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=3.2.55" defer></script>
+  <script src="./admin.js?v=3.2.56" defer></script>
 </body>
 </html>
