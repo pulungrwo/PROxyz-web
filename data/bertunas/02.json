@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1797436289414,
+  "generatedAt": 1797437995913,
   "id": "02",
   "nama": "Samping Rumah",
   "lokasi": "",
@@ -10,7 +10,7 @@
     "nama": "Musim 01",
     "status": "aktif"
   },
-  "activeCropId": "02",
+  "activeCropId": "01",
   "crops": [
     {
       "id": "01",
@@ -20,15 +20,6 @@
       "status": "aktif",
       "weightKg": 59,
       "harvestCount": 8
-    },
-    {
-      "id": "02",
-      "komoditas": "Timun",
-      "category": "hortikultura",
-      "plantingDate": "",
-      "status": "arsip",
-      "weightKg": 0,
-      "harvestCount": 0
     }
   ],
   "summary": {
@@ -303,5 +294,5 @@
       "status": "pending"
     }
   ],
-  "updatedAt": 1797436289414
+  "updatedAt": 1797437995913
 }
