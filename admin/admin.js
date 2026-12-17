@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.50";
+  const ADMIN_BUILD = "1.5.51";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -154,6 +154,27 @@
     el.className = `status ${type}`.trim();
   }
 
+  const ADMIN_SPLASH_STARTED_AT = Date.now();
+  function setAdminSplashStatus(message) {
+    const status = $("admin-loading-status");
+    if (status && message) status.textContent = message;
+  }
+  async function finishAdminSplash() {
+    const splash = $("admin-loading");
+    if (!splash || splash.hidden) return;
+    if (window.__PROXYZ_ADMIN_SPLASH_FALLBACK) clearTimeout(window.__PROXYZ_ADMIN_SPLASH_FALLBACK);
+    const remaining = Math.max(0, 520 - (Date.now() - ADMIN_SPLASH_STARTED_AT));
+    if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
+    setAdminSplashStatus("Ruang kerja siap");
+    splash.classList.add("is-leaving");
+    await new Promise(resolve => setTimeout(resolve, 360));
+    splash.hidden = true;
+  }
+  async function inspectAdminSessionCookie() {
+    try { return await api("/api/auth/session-diagnostics", { timeoutMs: 8000 }); }
+    catch (_) { return null; }
+  }
+
   function authHeaders(headers = {}) {
     // Sesi Admin memakai cookie HttpOnly dari api.pulungriswanto.my.id.
     // Token tidak disimpan di localStorage agar tidak dapat dicuri oleh script halaman.
@@ -162,18 +183,34 @@
 
   async function api(path, options = {}) {
     if (!API) throw new Error("Alamat API Admin belum dikonfigurasi.");
-    const headers = authHeaders({ "Content-Type": "application/json", ...(options.headers || {}) });
+    const { timeoutMs = 0, ...requestOptions } = options;
+    const headers = authHeaders({ "Content-Type": "application/json", ...(requestOptions.headers || {}) });
+    const controller = Number(timeoutMs) > 0 ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), Number(timeoutMs)) : null;
     let response;
     try {
-      response = await fetch(`${API}${path}`, { ...options, headers, credentials: "include", cache: "no-store" });
-    } catch (_) {
-      throw new Error("API PROxyz belum dapat dihubungi. Pastikan bot dan tunnel aktif.");
+      response = await fetch(`${API}${path}`, {
+        ...requestOptions,
+        ...(controller && !requestOptions.signal ? { signal: controller.signal } : {}),
+        headers,
+        credentials: "include",
+        cache: "no-store"
+      });
+    } catch (cause) {
+      const error = new Error(cause?.name === "AbortError"
+        ? "Pemeriksaan sesi melewati batas waktu. Periksa koneksi API dan coba sambungkan ulang."
+        : "API PROxyz belum dapat dihubungi. Pastikan bot dan tunnel aktif.");
+      error.code = cause?.name === "AbortError" ? "ADMIN_API_TIMEOUT" : "ADMIN_API_UNREACHABLE";
+      throw error;
+    } finally {
+      if (timer) clearTimeout(timer);
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
       if (response.status === 401 && !path.includes("/auth/")) clearSession();
       const error = new Error(data.error || `Permintaan gagal (${response.status}).`);
       error.status = response.status;
+      error.code = data.code || "";
       throw error;
     }
     return data;
@@ -418,7 +455,7 @@
 
     setStatus($("auth-status"), "Membuka sesi Admin PROxyz…");
     try {
-      const result = await api("/api/auth/whatsapp-link", { method: "POST", body: JSON.stringify({ token }) });
+      const result = await api("/api/auth/whatsapp-link", { method: "POST", body: JSON.stringify({ token }), timeoutMs: 12000 });
       clearOtpChallenge();
       setStatus($("auth-status"), "Login berhasil. Membuka Admin PROxyz…", "success");
     } catch (error) {
@@ -480,7 +517,8 @@
     const retryButton = $("auth-retry");
     if (retryButton) retryButton.disabled = true;
     try {
-      const data = await api("/api/me");
+      setAdminSplashStatus("Memverifikasi sesi dan hak akses...");
+      const data = await api("/api/me", { timeoutMs: 12000 });
       me = data.user;
       sessionRecoveryMode = false;
       setAdminAuthMode("login");
@@ -491,12 +529,24 @@
     } catch (error) {
       const status = Number(error?.status || 0);
       if (status === 401) {
-        // Hanya 401 dari server yang menjadi dasar meminta autentikasi ulang.
+        const diagnostic = await inspectAdminSessionCookie();
         sessionRecoveryMode = false;
         clearSession();
         setAdminAuthMode("login");
         if (retryButton) retryButton.hidden = true;
-        setStatus($("auth-status"), "Server menyatakan sesi tidak valid (401). Masuk kembali diperlukan. Jika ini terjadi setiap deploy, periksa apakah cookie API dan data/admin-web-sessions.json tetap tersimpan.", "error");
+        let message = "Server menolak sesi Admin (401).";
+        if (!diagnostic) {
+          message += " Pemeriksaan cookie tidak dapat dijangkau; periksa API, tunnel, dan CORS.";
+        } else if (!diagnostic.originAllowed && diagnostic.originAllowed !== null) {
+          message += " Origin halaman Web tidak diizinkan oleh API. Periksa PROXYZ_ADMIN_ALLOWED_ORIGINS.";
+        } else if (!diagnostic.cookiePresent) {
+          message += " Browser tidak mengirim cookie sesi. Data sesi server tidak dihapus; periksa cookie untuk api.pulungriswanto.my.id.";
+        } else if (diagnostic.tokenMatchesSession) {
+          message += " Cookie diterima dan cocok dengan sesi server, tetapi endpoint profil menolak permintaan. Periksa log Admin API dan hak akses.";
+        } else {
+          message += ` Browser mengirim ${Number(diagnostic.cookieValueCount || 0)} cookie sesi, tetapi tidak ada yang cocok dengan sesi server. Sesi server tetap dipertahankan untuk pemeriksaan.`;
+        }
+        setStatus($("auth-status"), message, "error");
       } else if (status === 403) {
         // Cookie/sesi dikenali tetapi hak akses Admin Web tidak tersedia.
         sessionRecoveryMode = false;
@@ -516,7 +566,7 @@
         $("app-view").hidden = true;
         setAdminAuthMode("reconnecting");
         if (retryButton) retryButton.hidden = false;
-        setStatus($("auth-status"), "Menghubungkan kembali sesi Admin… API belum terjangkau atau sedang memulai ulang. Ini belum berarti Anda logout. Jangan minta OTP dulu; tekan Sambungkan ulang setelah koneksi pulih.", "error");
+        setStatus($("auth-status"), "Menghubungkan kembali sesi Admin… API belum terjangkau atau pemeriksaan melewati batas waktu. Ini belum berarti Anda logout. Jangan minta OTP dulu; tekan Sambungkan ulang setelah koneksi pulih.", "error");
       }
       return false;
     } finally {
@@ -6391,9 +6441,19 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   });
 
   (async () => {
-    const usedWhatsAppLink = await consumeWhatsAppLoginLink();
-    if (!usedWhatsAppLink && !restoreWhatsAppLoginLink()) restoreOtpChallenge();
-    await bootstrapSession();
+    try {
+      setAdminSplashStatus("Menyiapkan layanan PROxyz...");
+      const usedWhatsAppLink = await consumeWhatsAppLoginLink();
+      if (!usedWhatsAppLink && !restoreWhatsAppLoginLink()) restoreOtpChallenge();
+      await bootstrapSession();
+    } catch (error) {
+      console.error("[Admin Web] Inisialisasi awal gagal:", error);
+      sessionRecoveryMode = true;
+      setAdminAuthMode("reconnecting");
+      setStatus($("auth-status"), "PROxyz belum dapat menyelesaikan pemeriksaan awal. Coba sambungkan ulang; sesi tersimpan tidak dihapus.", "error");
+    } finally {
+      await finishAdminSplash();
+    }
   })();
   setTimeout(checkAdminBuild, 1500);
   window.addEventListener("pageshow", event => { if (event.persisted) checkAdminBuild(); });
