@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": 1797573138850,
+  "updatedAt": 1797573406670,
   "kas": [
     {
       "idKas": "mbamar",
@@ -29,10 +29,10 @@
       "idKas": "masjid",
       "nama": "Kas Masjid Al-Huda",
       "visibility": "public",
-      "updatedAt": 1797573138850,
+      "updatedAt": 1797573406670,
       "url": "/kas/masjid/",
-      "saldo": 3222000,
-      "jumlahTransaksi": 207
+      "saldo": 3221998,
+      "jumlahTransaksi": 208
     },
     {
       "idKas": "ramadan",
