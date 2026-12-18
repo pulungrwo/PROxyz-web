@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.51";
+  const ADMIN_BUILD = "1.5.52";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -5849,7 +5849,23 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("bt-manage-cancel").addEventListener("click", () => $("bt-manage-dialog").close());
   $("bt-manage-form").addEventListener("submit", submitBtManage);
   $("bt-fab").onclick=()=>$("bt-fab-menu").hidden=!$("bt-fab-menu").hidden;document.querySelectorAll("[data-bt-create]").forEach(b=>b.onclick=()=>{$("bt-fab-menu").hidden=true;openBtCreate(b.dataset.btCreate);});
-  $("bt-set-planting").onclick=async()=>{if(btIsAllCrops())return alert("Pilih satu tanaman terlebih dahulu.");const d=prompt("Tanggal tanam (YYYY-MM-DD):",btCurrentCrop()?.plantingDate||todayJakarta());if(d){await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanam`,{method:"POST",body:JSON.stringify({seasonId:btSelectedSeason(),cropId:btCropScope,date:d})});await reloadBertunasForContext();}};
+  // Kontrol set tanggal tanam tidak ada pada markup Admin terbaru.
+  // Guard ini mencegah TypeError pada level atas yang sebelumnya menghentikan
+  // seluruh IIFE sebelum bootstrapSession() sempat memulihkan sesi Admin.
+  const btSetPlantingButton = $("bt-set-planting");
+  if (btSetPlantingButton) {
+    btSetPlantingButton.onclick = async () => {
+      if (btIsAllCrops()) return alert("Pilih satu tanaman terlebih dahulu.");
+      const d = prompt("Tanggal tanam (YYYY-MM-DD):", btCurrentCrop()?.plantingDate || todayJakarta());
+      if (d) {
+        await api(`/api/bertunas/${encodeURIComponent(activeBertunas)}/tanam`, {
+          method: "POST",
+          body: JSON.stringify({ seasonId: btSelectedSeason(), cropId: btCropScope, date: d })
+        });
+        await reloadBertunasForContext();
+      }
+    };
+  }
   $("bt-close-dialog").addEventListener("click", () => $("bt-dialog").close());
   // Penutupan native melalui formmethod=dialog tetap menjadi jalur utama;
   // listener capture ini menjadi fallback jika browser mengirim event klik tanpa submit.

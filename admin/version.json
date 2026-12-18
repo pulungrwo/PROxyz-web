@@ -1,6 +1,6 @@
 {
-  "version": "1.5.51",
-  "updatedAt": "2026-12-17T17:11:00+07:00",
+  "version": "1.5.52",
+  "updatedAt": "2026-12-18T10:19:24.211Z",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -258,6 +258,8 @@
     "admin-session-cookie-diagnostics",
     "admin-session-cookie-domain-normalization",
     "admin-premium-startup-splash",
-    "admin-bootstrap-timeout"
+    "admin-bootstrap-timeout",
+    "admin-startup-missing-element-guard-v1552",
+    "admin-session-bootstrap-unblocked-v1552"
   ]
 }
