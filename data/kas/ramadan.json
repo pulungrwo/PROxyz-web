@@ -6,11 +6,24 @@
   "saldo": {
     "awal": 0,
     "masuk": 1520000,
-    "keluar": 620000,
-    "akhir": 900000
+    "keluar": 1420000,
+    "akhir": 100000
   },
-  "jumlahTransaksi": 3,
+  "jumlahTransaksi": 4,
   "transactions": [
+    {
+      "id": "ramadan-261215-001",
+      "nomor": "004",
+      "tanggal": 1797330293000,
+      "jenis": "keluar",
+      "kategori": "hadiah",
+      "kategoriNama": "Hadiah",
+      "keterangan": "Kas RISMA",
+      "catatan": "",
+      "nominal": 800000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "ramadan-260913-001",
       "nomor": "003",
@@ -53,5 +66,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1789316248544
+  "updatedAt": 1797589493912
 }

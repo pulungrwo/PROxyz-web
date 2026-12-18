@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": 1797573993256,
+  "updatedAt": 1797589493912,
   "kas": [
     {
       "idKas": "mbamar",
@@ -38,10 +38,10 @@
       "idKas": "ramadan",
       "nama": "Kas Ramadan",
       "visibility": "public",
-      "updatedAt": 1789316248544,
+      "updatedAt": 1797589493912,
       "url": "/kas/ramadan/",
-      "saldo": 900000,
-      "jumlahTransaksi": 3
+      "saldo": 100000,
+      "jumlahTransaksi": 4
     },
     {
       "idKas": "risma",
