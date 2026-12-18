@@ -6,11 +6,24 @@
   "saldo": {
     "awal": 0,
     "masuk": 35423000,
-    "keluar": 32201000,
-    "akhir": 3222000
+    "keluar": 32226000,
+    "akhir": 3197000
   },
-  "jumlahTransaksi": 207,
+  "jumlahTransaksi": 208,
   "transactions": [
+    {
+      "id": "masjid-261218-004",
+      "nomor": "210",
+      "tanggal": 1797573776000,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 18 Desember 2026",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261218-001",
       "nomor": "207",
@@ -3098,5 +3111,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1797573639074
+  "updatedAt": 1797573778564
 }
