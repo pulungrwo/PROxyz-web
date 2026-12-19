@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "generatedAt": 1797437995913,
+  "generatedAt": 1797691839578,
   "totalProjects": 4,
-  "totalWeightKg": 59,
-  "totalHarvestCount": 8,
+  "totalWeightKg": 62.3,
+  "totalHarvestCount": 9,
   "commodities": [
     {
       "komoditas": "Cabai",
-      "weightKg": 59,
-      "harvestCount": 8,
+      "weightKg": 62.3,
+      "harvestCount": 9,
       "projectCount": 2
     },
     {
@@ -175,13 +175,13 @@
         {
           "id": "01",
           "komoditas": "Cabai",
-          "weightKg": 59,
-          "harvestCount": 8
+          "weightKg": 62.3,
+          "harvestCount": 9
         }
       ],
-      "weightKg": 59,
-      "harvestCount": 8,
-      "updatedAt": 1797437995913
+      "weightKg": 62.3,
+      "harvestCount": 9,
+      "updatedAt": 1797691839578
     },
     {
       "id": "03",
