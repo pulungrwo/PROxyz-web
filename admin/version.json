@@ -1,6 +1,6 @@
 {
-  "version": "1.5.52",
-  "updatedAt": "2026-12-18T10:19:24.211Z",
+  "version": "1.5.53",
+  "updatedAt": "2026-12-23T23:55:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -260,6 +260,13 @@
     "admin-premium-startup-splash",
     "admin-bootstrap-timeout",
     "admin-startup-missing-element-guard-v1552",
-    "admin-session-bootstrap-unblocked-v1552"
+    "admin-session-bootstrap-unblocked-v1552",
+    "admin-pwa-v1",
+    "admin-pwa-offline-fallback",
+    "admin-pwa-scoped-admin-cache",
+    "admin-pwa-safe-app-shell-only",
+    "admin-pwa-install-prompt",
+    "admin-pwa-user-approved-updates",
+    "admin-pwa-svg-icon-source"
   ]
 }

@@ -2740,3 +2740,16 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 @keyframes proxyz-loading-spin{to{transform:rotate(360deg)}}@keyframes proxyz-loading-spin-reverse{to{transform:rotate(-360deg)}}@keyframes proxyz-loading-progress{0%{left:-42%}100%{left:110%}}
 @media(max-width:420px){.admin-loading-emblem{width:112px;height:112px;margin-bottom:26px}.admin-loading-mark{width:72px;height:72px;border-radius:23px}.admin-loading-subtitle{margin-bottom:26px}.admin-loading-checks{gap:13px}}
 @media(prefers-reduced-motion:reduce){.admin-loading-orbit-one,.admin-loading-orbit-two,.admin-loading-progress span{animation:none}.admin-loading-progress span{left:0;width:100%;opacity:.7}.admin-loading{transition:none}}
+
+
+/* PROxyz Admin PWA V1.0 */
+.pwa-status-banner{position:sticky;top:0;z-index:1200;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 14px;font-size:12px;font-weight:650;line-height:1.45;text-align:center;box-shadow:0 5px 18px rgba(16,24,40,.12)}
+.pwa-status-banner[hidden],.pwa-install-card[hidden]{display:none!important}
+.pwa-offline-banner{background:#fff4e5;color:#8a4b08;border-bottom:1px solid #f2cf9c}
+.pwa-update-banner{background:#eaf2ff;color:#1d3e76;border-bottom:1px solid #c7d8f5}
+.pwa-status-banner button{padding:7px 11px;border-radius:9px;background:#101828;color:#fff;font-size:11px}
+.pwa-status-banner button:disabled{opacity:.65;cursor:wait}
+.pwa-install-card{position:fixed;z-index:1190;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;width:min(calc(100% - 24px),430px);padding:12px 12px 12px 15px;border:1px solid #d7e0ee;border-radius:17px;background:rgba(255,255,255,.97);box-shadow:0 16px 48px rgba(16,24,40,.2);backdrop-filter:blur(14px)}
+.pwa-install-copy{display:grid;gap:3px;min-width:0;flex:1}.pwa-install-copy strong{font-size:13px;color:#101828}.pwa-install-copy span{font-size:11px;color:#667085;line-height:1.35}.pwa-install-card #pwa-install-button{flex:0 0 auto;padding:9px 13px;border-radius:10px;background:#101828;color:#fff;font-size:12px}.pwa-install-dismiss{width:28px;height:28px;flex:0 0 28px;padding:0;border-radius:50%;background:#f2f4f7;color:#475467;font-size:19px;line-height:1}
+.pwa-install-card button:focus-visible,.pwa-status-banner button:focus-visible{outline:3px solid #84adff;outline-offset:2px}
+@media(max-width:420px){.pwa-install-card{gap:7px;padding:10px}.pwa-install-copy span{font-size:10px}.pwa-install-card #pwa-install-button{padding:9px 10px}}

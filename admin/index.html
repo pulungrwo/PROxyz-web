@@ -4,15 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b1220">
+  <meta name="application-name" content="PROxyz">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PROxyz">
+  <link rel="icon" type="image/svg+xml" href="./icons/proxyz-admin.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/proxyz-admin-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/proxyz-admin-180.png">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.5.53">
   <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=1.5.51">
+  <link rel="stylesheet" href="./admin.css?v=1.5.53">
 </head>
 <body>
+  <div id="pwa-offline-banner" class="pwa-status-banner pwa-offline-banner" role="status" aria-live="polite" hidden>
+    <strong>Koneksi terputus.</strong> Tampilan yang sudah terbuka tetap terlihat, tetapi perubahan tidak akan tersimpan sampai layanan kembali terhubung.
+  </div>
+  <div id="pwa-update-banner" class="pwa-status-banner pwa-update-banner" role="status" aria-live="polite" hidden>
+    <span>Pembaruan PROxyz tersedia.</span>
+    <button id="pwa-update-button" type="button">Perbarui sekarang</button>
+  </div>
+  <aside id="pwa-install-card" class="pwa-install-card" aria-label="Pasang PROxyz" hidden>
+    <div class="pwa-install-copy"><strong>Pasang PROxyz</strong><span>Akses lebih cepat dari layar utama perangkat.</span></div>
+    <button id="pwa-install-button" type="button">Pasang</button>
+    <button id="pwa-install-dismiss" class="pwa-install-dismiss" type="button" aria-label="Tutup">×</button>
+  </aside>
   <section id="admin-loading" class="admin-loading" role="status" aria-live="polite" aria-label="Memuat PROxyz Web">
     <div class="admin-loading-glow admin-loading-glow-one" aria-hidden="true"></div>
     <div class="admin-loading-glow admin-loading-glow-two" aria-hidden="true"></div>
@@ -1413,7 +1433,8 @@
     </form>
   </dialog>
 
+  <script src="./pwa.js?v=1.5.53" defer></script>
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=1.5.52" defer></script>
+  <script src="./admin.js?v=1.5.53" defer></script>
 </body>
 </html>

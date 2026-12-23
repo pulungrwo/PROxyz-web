@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="PROxyz Admin">
+  <defs>
+    <radialGradient id="bg" cx="52%" cy="42%" r="78%">
+      <stop offset="0" stop-color="#1b3b63"/>
+      <stop offset="1" stop-color="#0a111f"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#86baff" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#a18bff" stop-opacity=".34"/>
+    </linearGradient>
+    <linearGradient id="xyz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffc17d"/>
+      <stop offset="1" stop-color="#e36e35"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="266" cy="220" r="204" fill="none" stroke="#559bff" stroke-opacity=".28" stroke-width="5"/>
+  <circle cx="266" cy="220" r="169" fill="none" stroke="#7b61ff" stroke-opacity=".24" stroke-width="3"/>
+  <rect x="54" y="120" width="404" height="266" rx="62" fill="#0a1425" fill-opacity=".94" stroke="url(#line)" stroke-width="5"/>
+  <rect x="154" y="149" width="204" height="8" rx="4" fill="#e98a51" fill-opacity=".9"/>
+  <text x="256" y="270" text-anchor="middle" font-family="Arial, sans-serif" font-size="88" font-weight="800" letter-spacing="-5" fill="#f5f8ff">PRO<tspan fill="url(#xyz)">xyz</tspan></text>
+  <text x="256" y="336" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#b4c6e0">ADMIN PORTAL</text>
+  <g fill="#f28a48"><circle cx="230" cy="426" r="5"/><circle cx="256" cy="426" r="5" fill-opacity=".78"/><circle cx="282" cy="426" r="5" fill-opacity=".58"/></g>
+</svg>
