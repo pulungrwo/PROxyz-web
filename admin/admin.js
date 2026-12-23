@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.53";
+  const ADMIN_BUILD = "1.5.54";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -41,6 +41,9 @@
 
   const ADMIN_APP_KEYS = ["kas", "bertunas", "galeri", "risma", "ternak", "kompetisi", "creator", "users"];
   let me = null;
+  let offlineWorkspaceMode = false;
+  let offlineProfileSavedAt = "";
+  let offlineSnapshotFallbacks = new Map();
   let sessionViewInitialized = false;
   let adminSettingsDraftOrder = [];
   let kasSettingsGroups = [];
@@ -181,9 +184,39 @@
     return { ...headers };
   }
 
+  function isOfflineSnapshotPath(path) {
+    const value = String(path || "");
+    return value === "/api/me" || /^\/api\/kas\/[a-z0-9_-]+(?:\/|\?|$)/i.test(value) || /^\/api\/risma(?:\/|\?|$)/i.test(value);
+  }
+
+  async function readOfflineSnapshot(path) {
+    const store = window.PROXYZOfflineStore;
+    const userId = String(me?.userId || "");
+    if (!store || !userId) return null;
+    const saved = await store.getSnapshot(userId, path).catch(() => null);
+    if (!saved) return null;
+    offlineSnapshotFallbacks.set(path, saved.savedAt || "");
+    renderOfflineWorkspaceStatus().catch(() => {});
+    return { ...saved.data, __offlineSnapshot: true, __offlineSavedAt: saved.savedAt || "" };
+  }
+
   async function api(path, options = {}) {
     if (!API) throw new Error("Alamat API Admin belum dikonfigurasi.");
     const { timeoutMs = 0, ...requestOptions } = options;
+    const method = String(requestOptions.method || "GET").toUpperCase();
+    const canUseSnapshot = method === "GET" && isOfflineSnapshotPath(path);
+    if (!navigator.onLine && canUseSnapshot && path !== "/api/me") {
+      const cached = await readOfflineSnapshot(path);
+      if (cached) return cached;
+      const error = new Error("Data ini belum pernah disiapkan untuk offline. Sambungkan internet lalu tekan Siapkan data.");
+      error.code = "ADMIN_OFFLINE_SNAPSHOT_MISSING";
+      throw error;
+    }
+    if (!navigator.onLine && method !== "GET") {
+      const error = new Error("Perubahan belum dikirim. Fitur penyimpanan offline sedang disiapkan; sambungkan internet sebelum menyimpan agar tidak ada catatan yang hilang.");
+      error.code = "ADMIN_OFFLINE_WRITE_BLOCKED";
+      throw error;
+    }
     const headers = authHeaders({ "Content-Type": "application/json", ...(requestOptions.headers || {}) });
     const controller = Number(timeoutMs) > 0 ? new AbortController() : null;
     const timer = controller ? setTimeout(() => controller.abort(), Number(timeoutMs)) : null;
@@ -197,6 +230,10 @@
         cache: "no-store"
       });
     } catch (cause) {
+      if (canUseSnapshot && path !== "/api/me") {
+        const cached = await readOfflineSnapshot(path);
+        if (cached) return cached;
+      }
       const error = new Error(cause?.name === "AbortError"
         ? "Pemeriksaan sesi melewati batas waktu. Periksa koneksi API dan coba sambungkan ulang."
         : "API PROxyz belum dapat dihubungi. Pastikan bot dan tunnel aktif.");
@@ -207,17 +244,27 @@
     }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      if (canUseSnapshot && path !== "/api/me" && [502, 503, 504].includes(response.status)) {
+        const cached = await readOfflineSnapshot(path);
+        if (cached) return cached;
+      }
       if (response.status === 401 && !path.includes("/auth/")) clearSession();
       const error = new Error(data.error || `Permintaan gagal (${response.status}).`);
       error.status = response.status;
       error.code = data.code || "";
       throw error;
     }
+    if (canUseSnapshot && window.PROXYZOfflineStore) {
+      const userId = path === "/api/me" ? String(data.user?.userId || "") : String(me?.userId || "");
+      if (path === "/api/me" && data.user?.userId) await window.PROXYZOfflineStore.saveProfile(data.user).catch(() => false);
+      else if (userId) await window.PROXYZOfflineStore.saveSnapshot(userId, path, data).catch(() => false);
+    }
     return data;
   }
 
   async function apiRaw(path, options = {}) {
     if (!API) throw new Error("Alamat API Admin belum dikonfigurasi.");
+    if (!navigator.onLine) throw new Error("Fitur dokumen/unggah ini memerlukan koneksi server. Data belum dikirim.");
     const headers = authHeaders(options.headers || {});
     let response;
     try {
@@ -520,6 +567,8 @@
       setAdminSplashStatus("Memverifikasi sesi dan hak akses...");
       const data = await api("/api/me", { timeoutMs: 12000 });
       me = data.user;
+      offlineWorkspaceMode = false;
+      offlineProfileSavedAt = "";
       sessionRecoveryMode = false;
       setAdminAuthMode("login");
       if (retryButton) retryButton.hidden = true;
@@ -558,6 +607,24 @@
         if (retryButton) retryButton.hidden = false;
         setStatus($("auth-status"), "Sesi dikenali, tetapi nomor WhatsApp ini belum memiliki hak akses Admin Web. Hubungi Owner.", "error");
       } else {
+        // Jika API benar-benar tidak terjangkau, buka ruang baca dari profil terakhir.
+        // Status ini read-only; profil cache tidak pernah dianggap sebagai sesi server aktif.
+        const cachedProfile = await window.PROXYZOfflineStore?.getProfile().catch(() => null);
+        const cachedAge = cachedProfile?.savedAt ? Date.now() - Date.parse(cachedProfile.savedAt) : Infinity;
+        const temporaryServiceFailure = [408, 502, 503, 504].includes(Number(error?.status || 0));
+        if (cachedProfile?.profile?.userId && Number.isFinite(cachedAge) && cachedAge <= 30 * 24 * 60 * 60 * 1000 && (error.code === "ADMIN_API_UNREACHABLE" || !navigator.onLine || temporaryServiceFailure)) {
+          me = cachedProfile.profile;
+          offlineWorkspaceMode = true;
+          offlineProfileSavedAt = cachedProfile.savedAt;
+          sessionRecoveryMode = false;
+          setAdminAuthMode("login");
+          if (retryButton) retryButton.hidden = true;
+          renderMe();
+          setOfflineWorkspaceMode(true);
+          setStatus($("auth-status"), "Mode offline: menampilkan data terakhir yang disiapkan pada perangkat ini. Perubahan belum dapat disimpan ke server.", "error");
+          return true;
+        }
+        offlineWorkspaceMode = false;
         // Saat browser dimuat ulang, variabel me memang kembali kosong. Karena itu,
         // jangan tampilkan formulir OTP hanya karena API belum terjangkau. Cookie
         // HttpOnly tetap dibiarkan browser; tunggu API pulih lalu verifikasi lagi.
@@ -573,6 +640,150 @@
       if (retryButton) retryButton.disabled = false;
     }
   }
+
+  function setOfflineWorkspaceMode(enabled) {
+    const panel = $("offline-workspace-panel");
+    const button = $("offline-prepare-button");
+    if (panel) panel.classList.toggle("is-offline", Boolean(enabled));
+    if (button) button.disabled = Boolean(enabled) || !navigator.onLine;
+    if (enabled) {
+      const status = $("offline-workspace-status");
+      if (status) status.textContent = "Mode baca offline aktif. Data berasal dari snapshot lokal terakhir; seluruh perubahan server, pengiriman WhatsApp, dan pembuatan PDF memerlukan internet.";
+    }
+    renderOfflineWorkspaceStatus().catch(() => {});
+  }
+
+  function offlineFormatStamp(value) {
+    const stamp = Date.parse(value || "");
+    return Number.isFinite(stamp) ? new Date(stamp).toLocaleString("id-ID") : "belum tersedia";
+  }
+
+  async function renderOfflineWorkspaceStatus() {
+    const status = $("offline-workspace-status");
+    const detail = $("offline-workspace-detail");
+    const userId = String(me?.userId || "");
+    if (!status || !detail || !userId || !window.PROXYZOfflineStore) return;
+    const snapshots = await window.PROXYZOfflineStore.listSnapshots(userId).catch(() => []);
+    const kasCount = snapshots.filter(row => row.path.startsWith("/api/kas/")).length;
+    const rismaCount = snapshots.filter(row => row.path.startsWith("/api/risma")).length;
+    const stamps = snapshots.map(row => Date.parse(row.savedAt || "")).filter(Number.isFinite);
+    const latest = stamps.length ? new Date(Math.max(...stamps)).toLocaleString("id-ID") : "belum tersedia";
+    if (offlineWorkspaceMode) {
+      status.textContent = `Mode baca offline · profil terakhir ${offlineFormatStamp(offlineProfileSavedAt)}.`;
+    } else if (!navigator.onLine) {
+      status.textContent = `Internet terputus · ${kasCount} snapshot Kas dan ${rismaCount} snapshot RISMA tersedia di perangkat.`;
+    } else {
+      status.textContent = `${kasCount} snapshot Kas · ${rismaCount} snapshot RISMA · data terakhir ${latest}.`;
+    }
+    detail.hidden = !snapshots.length;
+    detail.textContent = snapshots.length ? `Data tersimpan per pengguna: ${snapshots.length} bagian · terbaru ${latest}. Cache dapat berisi data yang tidak lagi mutakhir; sinkronkan ulang sebelum membuat keputusan atau mengirim laporan.` : "Belum ada data Kas/RISMA yang disiapkan. Tekan Siapkan data saat online.";
+    const prepareButton = $("offline-prepare-button");
+    if (prepareButton) prepareButton.disabled = offlineWorkspaceMode || !navigator.onLine;
+    const clearButton = $("offline-clear-button");
+    if (clearButton) clearButton.disabled = false;
+  }
+
+  async function prepareOfflineWorkspace() {
+    const button = $("offline-prepare-button");
+    const status = $("offline-workspace-status");
+    if (!navigator.onLine || offlineWorkspaceMode || !me?.userId) {
+      if (status) status.textContent = "Persiapan data memerlukan sesi Admin yang sudah diverifikasi dan koneksi internet.";
+      return;
+    }
+    if (!window.PROXYZOfflineStore) {
+      if (status) status.textContent = "Modul penyimpanan offline belum tersedia. Muat ulang halaman.";
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = "Menyiapkan…"; }
+    let saved = 0;
+    let skipped = 0;
+    const capture = async path => {
+      try {
+        await api(path);
+        const stored = await window.PROXYZOfflineStore.getSnapshot(me.userId, path).catch(() => null);
+        if (!stored) {
+          skipped += 1;
+          console.warn(`[PROxyz Offline] Snapshot tidak tersimpan ${path}: penyimpanan lokal menolak data atau batas ukuran terlampaui.`);
+          return;
+        }
+        saved += 1;
+        if (status) status.textContent = `Menyimpan data offline… ${saved} bagian berhasil.`;
+      } catch (error) {
+        skipped += 1;
+        console.warn(`[PROxyz Offline] Snapshot dilewati ${path}: ${error.message}`);
+      }
+    };
+    try {
+      await api("/api/me", { timeoutMs: 12000 });
+      for (const kas of (me.kas || [])) {
+        const base = `/api/kas/${encodeURIComponent(kas.id)}`;
+        await capture(base);
+        // Cache the most recent 500 transactions in normal pages of 50.
+        for (let offset = 0; offset < 500; offset += 50) {
+          await capture(`${base}/transaksi?limit=50&offset=${offset}&search=`);
+        }
+        await capture(`${base}/jadwal`);
+        await capture(`${base}/jadwal-settings`);
+        await capture(`${base}/kategori`);
+        await capture(`${base}/pengelola`);
+        // Monthly reports for the last 12 months, plus the current calendar year.
+        const now = new Date();
+        for (let delta = 0; delta < 12; delta += 1) {
+          const monthDate = new Date(now.getFullYear(), now.getMonth() - delta, 1);
+          const start = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, "0")}-01`;
+          const endDate = new Date(monthDate.getFullYear(), monthDate.getMonth() + 1, 0);
+          const end = `${endDate.getFullYear()}-${String(endDate.getMonth() + 1).padStart(2, "0")}-${String(endDate.getDate()).padStart(2, "0")}`;
+          await capture(`${base}/laporan?mulai=${dateToTimestamp(start)}&selesai=${dateToTimestamp(end)}`);
+        }
+        const yearStart = `${now.getFullYear()}-01-01`;
+        const yearEnd = `${now.getFullYear()}-12-31`;
+        await capture(`${base}/laporan?mulai=${dateToTimestamp(yearStart)}&selesai=${dateToTimestamp(yearEnd)}`);
+      }
+      if ((me.risma || []).length || me.isOwner) {
+        await capture("/api/risma");
+        await capture("/api/risma/tadarus");
+        await capture("/api/risma/publications?limit=30");
+        if (me.isOwner) {
+          await capture("/api/risma/logs?limit=120");
+          await capture("/api/risma/admin");
+          const main = await window.PROXYZOfflineStore.getSnapshot(me.userId, "/api/risma").catch(() => null);
+          for (const period of (main?.data?.risma?.periods || []).slice(0, 8)) {
+            if (period?.id && !period.isSimulation) await capture(`/api/risma/periods/${encodeURIComponent(period.id)}/summary`);
+          }
+        }
+      }
+      await window.PROXYZOfflineStore.saveMeta(me.userId, "prepared", { saved, skipped, build: ADMIN_BUILD });
+      if (status) status.textContent = `Persiapan selesai: ${saved} snapshot disimpan${skipped ? `, ${skipped} bagian tidak tersedia karena hak akses atau gangguan layanan` : ""}.`;
+      await renderOfflineWorkspaceStatus();
+    } catch (error) {
+      if (status) status.textContent = `Persiapan offline terhenti: ${error.message}. Data yang sudah berhasil disimpan tetap tersedia.`;
+    } finally {
+      if (button) { button.disabled = !navigator.onLine || offlineWorkspaceMode; button.textContent = "Perbarui data offline"; }
+    }
+  }
+
+  $("offline-prepare-button")?.addEventListener("click", prepareOfflineWorkspace);
+  $("offline-clear-button")?.addEventListener("click", async () => {
+    if (!window.PROXYZOfflineStore) return;
+    if (!confirm("Hapus seluruh profil dan salinan data offline semua akun PROxyz dari perangkat ini? Data server tidak akan dihapus. Anda perlu terhubung internet untuk memuat data kembali.")) return;
+    const button = $("offline-clear-button");
+    if (button) { button.disabled = true; button.textContent = "Menghapus…"; }
+    try {
+      await window.PROXYZOfflineStore.clearAll();
+      window.location.reload();
+    } catch (error) {
+      if (button) { button.disabled = false; button.textContent = "Hapus data offline"; }
+      setStatus($("auth-status"), `Data offline gagal dihapus: ${error.message}`, "error");
+    }
+  });
+  window.addEventListener("online", () => {
+    renderOfflineWorkspaceStatus().catch(() => {});
+    if (offlineWorkspaceMode) bootstrapSession().catch(() => {});
+  });
+  window.addEventListener("offline", () => {
+    renderOfflineWorkspaceStatus().catch(() => {});
+    setOfflineWorkspaceMode(offlineWorkspaceMode);
+  });
 
   function appAvailability() {
     return {
@@ -772,6 +983,7 @@
   function renderMe() {
     $("login-view").hidden = true;
     $("app-view").hidden = false;
+    setOfflineWorkspaceMode(offlineWorkspaceMode);
     $("welcome").textContent = me.name || "Pengguna PROxyz";
 
     const counts = [

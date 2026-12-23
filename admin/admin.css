@@ -2753,3 +2753,20 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 .pwa-install-copy{display:grid;gap:3px;min-width:0;flex:1}.pwa-install-copy strong{font-size:13px;color:#101828}.pwa-install-copy span{font-size:11px;color:#667085;line-height:1.35}.pwa-install-card #pwa-install-button{flex:0 0 auto;padding:9px 13px;border-radius:10px;background:#101828;color:#fff;font-size:12px}.pwa-install-dismiss{width:28px;height:28px;flex:0 0 28px;padding:0;border-radius:50%;background:#f2f4f7;color:#475467;font-size:19px;line-height:1}
 .pwa-install-card button:focus-visible,.pwa-status-banner button:focus-visible{outline:3px solid #84adff;outline-offset:2px}
 @media(max-width:420px){.pwa-install-card{gap:7px;padding:10px}.pwa-install-copy span{font-size:10px}.pwa-install-card #pwa-install-button{padding:9px 10px}}
+
+
+/* PROxyz Offline Workspace V1.1 — per-user data preparation and offline state. */
+.offline-workspace-panel{display:grid;gap:8px;margin:12px 0 16px;padding:13px 14px;border:1px solid #d9e4f2;border-radius:16px;background:linear-gradient(135deg,#f8fbff,#eef5fc);box-shadow:0 8px 24px rgba(16,24,40,.045)}
+.offline-workspace-panel.is-offline{border-color:#f0d6ad;background:linear-gradient(135deg,#fffaf1,#fff3df)}
+.offline-workspace-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.offline-workspace-copy{display:grid;gap:4px;min-width:0}
+.offline-workspace-copy strong{font-size:12px;font-weight:850;color:#173b68}
+.offline-workspace-copy span{font-size:11px;color:#586b82;line-height:1.45}
+.offline-prepare-button{flex:0 0 auto;min-height:38px;padding:8px 12px;border-radius:11px;background:#1768a9;color:#fff;font-size:11px;font-weight:800;white-space:nowrap}
+.offline-prepare-button:disabled{opacity:.58;cursor:not-allowed}
+.offline-workspace-detail{padding-top:8px;border-top:1px solid rgba(92,125,163,.18);font-size:10px;line-height:1.5;color:#62748a}
+@media(max-width:480px){.offline-workspace-head{align-items:flex-start;flex-direction:column}.offline-prepare-button{width:100%}}
+
+.offline-workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.offline-clear-button{min-height:38px;padding:8px 11px;border:1px solid #d7e0eb;border-radius:11px;background:#fff;color:#5e6d80;font-size:11px;font-weight:750;cursor:pointer}.offline-clear-button:disabled{opacity:.45;cursor:not-allowed}.offline-clear-button:not(:disabled):active{transform:translateY(1px)}@media(max-width:480px){.offline-workspace-actions{width:100%;display:grid;grid-template-columns:1fr}.offline-workspace-actions button{width:100%}}
+
+.admin-install-hub-link{display:inline-block;margin-top:7px;color:#55728f;font-size:10px;font-weight:750;text-decoration:none}.admin-install-hub-link:hover{text-decoration:underline;color:#1c6ca7}
