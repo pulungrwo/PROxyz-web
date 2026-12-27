@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.54";
+  const ADMIN_BUILD = "1.5.56";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -111,6 +111,7 @@
 
   // RISMA
   let rismaDetail = null;
+  let rismaGroupCatalog = [];
   let activeRismaTab = "rank";
   let rismaCouponType = "ngaji";
   let rismaWeekDraft = [];
@@ -2690,10 +2691,160 @@
 
 
   // ---------- RISMA ----------
+  async function loadRismaGroupCatalog() {
+    try {
+      const data = await api("/api/groups");
+      rismaGroupCatalog = Array.isArray(data.groups) ? data.groups : [];
+    } catch (error) {
+      console.warn("[RISMA] Katalog grup tidak dapat dimuat:", error?.message || error);
+      rismaGroupCatalog = [];
+    }
+  }
+
   async function loadRisma() {
     const data = await api("/api/risma");
     rismaDetail = data.risma;
+    await loadRismaGroupCatalog();
     renderRisma();
+  }
+
+  function rismaGroupOptions({ simulation = false, intake = false } = {}) {
+    const production = new Set(rismaDetail?.productionGroupIds || []);
+    const simGroup = String(rismaDetail?.simulationGroupId || "");
+    return rismaGroupCatalog.filter(row => {
+      if (!row?.id || !String(row.id).endsWith("@g.us")) return false;
+      if (simulation) return !production.has(row.id);
+      if (intake) return rismaDetail?.activePeriod?.isSimulation ? row.id === simGroup : true;
+      if (rismaDetail?.activePeriod?.isSimulation) return row.id === simGroup;
+      return production.has(row.id);
+    });
+  }
+
+  function fillRismaGroupSelect(select, selected, options, placeholder) {
+    if (!select) return;
+    const current = String(selected || "");
+    select.replaceChildren(new Option(placeholder, ""));
+    options.forEach(group => select.appendChild(new Option(`${group.nama || "Grup WhatsApp"}${group.participantCount ? ` · ${group.participantCount} anggota` : ""}`, group.id)));
+    if (current && ![...select.options].some(option => option.value === current)) {
+      select.appendChild(new Option("Grup tersimpan (tidak terdeteksi saat ini)", current));
+    }
+    select.value = current && [...select.options].some(option => option.value === current) ? current : "";
+    select.disabled = !options.length && !current;
+  }
+
+  function renderRismaDashboard() {
+    const period = rismaDetail?.activePeriod;
+    const weeks = Number(rismaDetail?.summary?.weeks || 0);
+    const percent = Math.max(0, Math.min(100, Math.round(weeks / 4 * 100)));
+    const percentEl = $("risma-season-percent");
+    const bar = $("risma-season-progress-bar");
+    if (percentEl) percentEl.textContent = `${percent}%`;
+    if (bar) bar.style.width = `${percent}%`;
+    const caption = $("risma-season-caption");
+    if (caption) caption.textContent = period ? `${weeks}/4 minggu poin tersimpan · ${period.isSimulation ? "Mode latihan" : "Season aktif"}` : "Buat periode Ramadan untuk memulai program.";
+    const host = $("risma-dashboard-quests");
+    if (!host) return;
+    host.replaceChildren();
+    const couponPending = (rismaDetail?.summary?.couponBreakdown || []).reduce((sum, row) => sum + Number(row.pendingRecipients || 0), 0);
+    const nextWeek = Math.min(4, weeks + 1);
+    const quests = [
+      { icon:"fa-star", title:weeks >= 4 ? "Poin mingguan lengkap" : `Input poin Minggu ${nextWeek}`, detail:weeks >= 4 ? "Seluruh minggu sudah tersimpan." : "Masukkan kehadiran peserta dan periksa nilai otomatis.", done:weeks >= 4, tab:"poin", action:weeks >= 4 ? "Lihat" : "Input" },
+      { icon:"fa-book-quran", title:"Presensi Tadarus", detail:rismaTadarusData?.totalDays ? `${rismaTadarusData.totalDays} hari sudah direkap.` : "Catat kehadiran harian dari satu layar.", done:Boolean(rismaTadarusData?.totalDays), tab:"tadarus", action:"Buka" },
+      { icon:"fa-ticket", title:"Distribusi kupon", detail:couponPending ? `${couponPending} penerima masih menunggu pembagian.` : "Periksa dan siapkan daftar kupon.", done:couponPending === 0 && Boolean(rismaDetail?.summary?.coupons), tab:"kupon", action:"Kelola" }
+    ];
+    let completed = 0;
+    quests.forEach(quest => {
+      if (quest.done) completed++;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `risma-quest-card${quest.done ? " is-done" : ""}`;
+      button.dataset.rismaQuickTab = quest.tab;
+      const icon = document.createElement("span");
+      icon.className = "risma-quest-icon";
+      icon.innerHTML = `<i class="fa-solid ${quest.icon}"></i>`;
+      const copy = document.createElement("span");
+      copy.className = "risma-quest-copy";
+      const title = document.createElement("strong"); title.textContent = quest.title;
+      const detail = document.createElement("small"); detail.textContent = quest.detail;
+      copy.append(title, detail);
+      const state = document.createElement("span"); state.className = "risma-quest-action"; state.textContent = quest.done ? "Selesai" : quest.action;
+      button.append(icon, copy, state);
+      host.appendChild(button);
+    });
+    const count = $("risma-mission-count");
+    if (count) count.textContent = `${completed}/3`;
+  }
+
+  function renderRismaSimulationControls() {
+    const select = $("risma-simulation-group");
+    if (!select || !rismaDetail) return;
+    const saved = rismaDetail.simulationGroupId || "";
+    fillRismaGroupSelect(select, saved, rismaGroupOptions({ simulation:true }), "Pilih grup khusus latihan…");
+    const active = Boolean(rismaDetail.activePeriod?.isSimulation);
+    select.disabled = active;
+    $("risma-simulation-group-save").disabled = active || !select.value;
+    $("risma-simulation-start").disabled = active || !select.value;
+    $("risma-simulation-seed").disabled = !active;
+    $("risma-simulation-reset").disabled = !active;
+    $("risma-simulation-end").disabled = !active;
+    const note = $("risma-owner-simulation-note");
+    if (note) note.textContent = active
+      ? "Latihan aktif. Semua perintah dan publikasi diarahkan hanya ke grup latihan. Grup produksi sedang diblokir."
+      : saved ? "Grup latihan sudah dipilih. Mulai latihan untuk menyiapkan peserta dan mengirim SOP ke grup tersebut."
+        : "Pilih satu grup WhatsApp yang khusus untuk latihan. Jangan gunakan grup RISMA produksi.";
+  }
+
+  function renderRismaIntakeBoard() {
+    if (!rismaDetail) return;
+    const lists = rismaDetail.registrationLists || {};
+    const simulation = Boolean(rismaDetail.activePeriod?.isSimulation);
+    const options = rismaGroupOptions({ intake:true });
+    ["ngaji", "jumat", "poin"].forEach(type => {
+      const list = lists[type] || { open:false, groupId:"", entries:[] };
+      fillRismaGroupSelect($(`risma-intake-group-${type}`), list.groupId, options, simulation ? "Grup latihan saja…" : "Pilih grup RISMA…");
+      const status = $(`risma-intake-status-${type}`);
+      if (status) { status.textContent = list.open ? "Terbuka" : "Tertutup"; status.classList.toggle("is-open", Boolean(list.open)); }
+      const groupSelect = $(`risma-intake-group-${type}`);
+      const selectedGroup = String(groupSelect?.value || "");
+      const intakeGroupAllowed = !simulation || selectedGroup === String(rismaDetail.simulationGroupId || "");
+      const toggle = $(`risma-intake-toggle-${type}`);
+      if (toggle) { toggle.textContent = list.open ? "Tutup pendaftaran" : "Buka pendaftaran"; toggle.disabled = !intakeGroupAllowed; }
+      const importButton = $(`risma-intake-import-${type}`);
+      const pending = (list.entries || []).filter(row => row.status === "pending").length;
+      if (importButton) importButton.disabled = !rismaDetail.activePeriod || !pending || (simulation && list.groupId !== String(rismaDetail.simulationGroupId || ""));
+      const host = $(`risma-intake-list-${type}`);
+      if (!host) return;
+      host.replaceChildren();
+      if (!(list.entries || []).length) {
+        const empty = document.createElement("p"); empty.className = "risma-intake-empty"; empty.textContent = "Belum ada pendaftar."; host.appendChild(empty); return;
+      }
+      const selectAllLabel = document.createElement("label"); selectAllLabel.className = "risma-intake-select-all";
+      const selectAll = document.createElement("input"); selectAll.type = "checkbox"; selectAll.dataset.intakeSelectAll = type; selectAll.setAttribute("aria-label", "Pilih semua pendaftar yang menunggu");
+      const selectAllText = document.createElement("span"); selectAllText.textContent = "Pilih semua yang menunggu";
+      selectAllLabel.append(selectAll, selectAllText); host.appendChild(selectAllLabel);
+      selectAll.addEventListener("change", () => host.querySelectorAll("[data-intake-id]:not(:disabled)").forEach(input => { input.checked = selectAll.checked; }));
+      const hasSimilar = type !== "poin" && (list.entries || []).some(row => row.status === "pending" && row.possibleDuplicateName);
+      if (hasSimilar) {
+        const allowLabel = document.createElement("label"); allowLabel.className = "risma-intake-allow-similar";
+        const allow = document.createElement("input"); allow.type = "checkbox"; allow.dataset.intakeAllowSimilar = type;
+        const allowText = document.createElement("span"); allowText.textContent = "Izinkan nama mirip setelah saya periksa";
+        allowLabel.append(allow, allowText); host.appendChild(allowLabel);
+      }
+      (list.entries || []).slice().sort((a,b) => Number(b.submittedAt || 0) - Number(a.submittedAt || 0)).forEach(row => {
+        const item = document.createElement("div"); item.className = `risma-intake-row${row.status === "imported" ? " is-imported" : ""}`;
+        const check = document.createElement("input"); check.type = "checkbox"; check.dataset.intakeId = row.id; check.disabled = row.status !== "pending"; check.setAttribute("aria-label", `Pilih ${row.name}`);
+        const copy = document.createElement("span"); copy.className = "risma-intake-copy";
+        const name = document.createElement("strong"); name.textContent = row.name;
+        const meta = document.createElement("small"); meta.textContent = `${row.senderName || "Anggota grup"} · ${row.status === "imported" ? "Sudah diimpor" : "Menunggu pemeriksaan"}${row.possibleDuplicateName ? ` · Periksa kemiripan: ${row.possibleDuplicateName}` : ""}`;
+        copy.append(name, meta); item.append(check, copy);
+        if (type !== "poin" && row.status === "pending") {
+          const count = document.createElement("input"); count.type = "number"; count.min = "1"; count.max = String(rismaDetail.settings?.maxCouponsPerRecipient || 20); count.value = "1"; count.dataset.intakeCount = row.id; count.className = "risma-intake-count"; count.setAttribute("aria-label", `Jumlah kupon ${row.name}`); item.appendChild(count);
+        }
+        host.appendChild(item);
+      });
+    });
+    const note = $("risma-intake-board")?.querySelector(".risma-intake-warning");
+    if (note) note.textContent = simulation ? "Mode latihan: daftar hanya boleh menggunakan grup latihan." : "Pendaftar belum menjadi data RISMA sampai admin mengimpornya.";
   }
 
   function switchRismaTab(tab) {
@@ -2704,6 +2855,7 @@
     if (activeRismaTab === "log" && !owner) activeRismaTab = "rank";
     document.querySelectorAll("[data-risma-tab]").forEach(el => el.classList.toggle("active", el.dataset.rismaTab === activeRismaTab));
     for (const name of allowed) $("risma-"+name+"-panel").hidden = name !== activeRismaTab;
+    if ($("risma-game-board")) $("risma-game-board").hidden = activeRismaTab !== "rank";
     if (activeRismaTab === "log" && owner) loadRismaLogs().catch(error => setStatus($("risma-log-status"), error.message, "error"));
     if (activeRismaTab === "publikasi" && !rismaArchives.length) loadRismaArchives().catch(error => setStatus($("risma-archive-status"), error.message, "error"));
     // Jangan memanggil load Tadarus setiap renderRisma(). Render ulang sebelumnya
@@ -2743,8 +2895,9 @@
     $("risma-print-coupon-pdf").disabled = !period;
     if ($("risma-print-tarawih-attendance-pdf")) $("risma-print-tarawih-attendance-pdf").disabled = !period;
 
-    // Simulasi tetap boleh mengirim ke grup agar alur bot dapat diuji end-to-end.
-    const groupBlocked = false;
+    // Simulasi hanya mengirim jika grup khusus latihan sudah dipilih.
+    // Backend tetap menjadi pengaman utama dan tidak pernah mengandalkan flag UI ini.
+    const groupBlocked = Boolean(simulation && !rismaDetail.simulationGroupId);
     $("risma-publish-rank-preview").disabled = !period || !hasScores;
     $("risma-publish-rank").disabled = !period || !hasScores || groupBlocked;
     $("risma-publish-rank-pdf").disabled = !period || !hasScores;
@@ -2763,18 +2916,17 @@
       $("risma-owner-period-create").disabled = Boolean(period);
       $("risma-owner-period-close").disabled = !period || simulation;
       $("risma-owner-simulation-note").textContent = simulation
-        ? `Simulasi Ramadan ${period.hijriYear} H aktif. Data asli tidak berubah. Pengiriman bot ke grup tetap aktif untuk pengujian.`
-        : "Coba semua menu tanpa mengubah data asli. Pengiriman bot ke grup tetap aktif saat simulasi.";
-      $("risma-simulation-start").disabled = simulation;
-      $("risma-simulation-seed").disabled = false;
-      $("risma-simulation-reset").disabled = !simulation;
-      $("risma-simulation-end").disabled = !simulation;
+        ? `Latihan Ramadan ${period.hijriYear} H aktif. Hanya grup latihan yang menerima perintah dan publikasi.`
+        : "Pilih satu grup khusus latihan. Grup produksi tidak akan menerima pesan simulasi.";
       $("risma-signature-chair").value = rismaDetail.signatures?.chair?.name || "";
       $("risma-signature-advisor").value = rismaDetail.signatures?.advisor?.name || "";
       renderRismaPeriodHistory();
     }
     updateRismaCouponPrintSummary();
 
+    renderRismaDashboard();
+    renderRismaSimulationControls();
+    renderRismaIntakeBoard();
     renderRismaRankings();
     renderRismaScores();
     renderRismaWeeks();
@@ -3660,13 +3812,69 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     if(action==="end" && !confirm("Selesaikan simulasi dan kembali ke data asli?"))return;
     setStatus($("risma-owner-simulation-status"),labels[action]||"Memproses…");
     try{
-      const body=["start","seed"].includes(action)?JSON.stringify({hijriYear:year}):"{}";
+      const selectedGroup = $("risma-simulation-group")?.value || rismaDetail?.simulationGroupId || "";
+      if (action === "start" && !selectedGroup) { setStatus($("risma-owner-simulation-status"), "Pilih dan simpan grup latihan terlebih dahulu.", "error"); return; }
+      const body=["start","seed"].includes(action)?JSON.stringify({hijriYear:year,groupId:selectedGroup}):"{}";
       const data=await api(`/api/risma/simulation/${endpoint}`,{method:"POST",body});
       rismaDetail=data.risma;
       renderRisma();
-      const message=action==="start"?`Simulasi Ramadan ${year} H aktif.`:action==="seed"?"Data contoh simulasi berhasil dibuat.":action==="reset"?"Data simulasi sudah dikosongkan.":"Simulasi selesai. Kembali ke data asli.";
-      setStatus($("risma-owner-simulation-status"),message,"success");
+      const message=action==="start"?`Latihan Ramadan ${year} H aktif. ${data.delivery?.message || ""}`:action==="seed"?"Daftar peserta contoh sudah disiapkan ulang; poin dan presensi tetap kosong.":action==="reset"?"Data latihan sudah dikosongkan.":"Latihan selesai. Kembali ke periode asli.";
+      setStatus($("risma-owner-simulation-status"),message, action==="start" && data.delivery?.sent===false ? "warning" : "success");
     }catch(error){setStatus($("risma-owner-simulation-status"),error.message,"error");}
+  }
+
+  async function saveRismaSimulationGroup(){
+    const select = $("risma-simulation-group");
+    const groupId = String(select?.value || "").trim();
+    if (!groupId) { setStatus($("risma-owner-simulation-status"), "Pilih grup latihan terlebih dahulu.", "error"); return; }
+    setStatus($("risma-owner-simulation-status"), "Menyimpan grup latihan…");
+    try {
+      const data = await api("/api/risma/simulation/group", { method:"PUT", body:JSON.stringify({ groupId }) });
+      rismaDetail = data.risma;
+      renderRisma();
+      setStatus($("risma-owner-simulation-status"), "Grup latihan berhasil disimpan. Grup produksi tidak akan digunakan untuk simulasi.", "success");
+    } catch (error) {
+      setStatus($("risma-owner-simulation-status"), error.message, "error");
+    }
+  }
+
+  async function toggleRismaIntake(type){
+    const list = rismaDetail?.registrationLists?.[type] || { open:false, groupId:"" };
+    const groupId = String($(`risma-intake-group-${type}`)?.value || list.groupId || "").trim();
+    const open = !list.open;
+    if (open && !groupId) { setStatus($(`risma-intake-message-${type}`), "Pilih grup pendaftaran terlebih dahulu.", "error"); return; }
+    const label = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "Peserta RISMA Poin";
+    if (open && !confirm(`Buka pendaftaran ${label} di grup yang dipilih? Bot akan mengirim petunjuk pendaftaran ke grup.`)) return;
+    setStatus($(`risma-intake-message-${type}`), open ? "Membuka pendaftaran…" : "Menutup pendaftaran…");
+    try {
+      const data = await api(`/api/risma/intake/${type}`, { method:"PUT", body:JSON.stringify({ open, groupId }) });
+      rismaDetail = data.risma;
+      renderRisma();
+      const message = data.delivery?.message || (open ? "Pendaftaran dibuka." : "Pendaftaran ditutup.");
+      setStatus($(`risma-intake-message-${type}`), message, data.delivery?.sent === false ? "warning" : "success");
+    } catch (error) {
+      setStatus($(`risma-intake-message-${type}`), error.message, "error");
+    }
+  }
+
+  async function importRismaIntake(type){
+    const host = $(`risma-intake-list-${type}`);
+    const selected = [...(host?.querySelectorAll("[data-intake-id]:checked") || [])];
+    const ids = selected.map(input => input.dataset.intakeId).filter(Boolean);
+    if (!ids.length) { setStatus($(`risma-intake-message-${type}`), "Pilih minimal satu pendaftar untuk diimpor.", "error"); return; }
+    const allocations = ids.map(id => ({ id, count:Number([...host.querySelectorAll("[data-intake-count]")].find(input => input.dataset.intakeCount === id)?.value || 1) }));
+    const allowSimilar = Boolean(host?.querySelector(`[data-intake-allow-similar="${type}"]`)?.checked);
+    const kindLabel = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "peserta RISMA Poin";
+    if (!confirm(`Impor ${ids.length} pendaftar terpilih ke ${kindLabel}? Data akan menjadi bagian dari periode aktif${allowSimilar ? ". Nama yang mirip akan tetap diimpor setelah Anda menyetujui pemeriksaannya." : ""}.`)) return;
+    setStatus($(`risma-intake-message-${type}`), "Memeriksa dan mengimpor pendaftar…");
+    try {
+      const data = await api(`/api/risma/intake/${type}/import`, { method:"POST", body:JSON.stringify({ ids, allocations, allowSimilar }) });
+      rismaDetail = data.risma;
+      renderRisma();
+      setStatus($(`risma-intake-message-${type}`), `${data.imported} pendaftar diproses · ${data.added} data baru ditambahkan.`, "success");
+    } catch (error) {
+      setStatus($(`risma-intake-message-${type}`), error.message, "error");
+    }
   }
 
   function updateRismaCouponPrintSummary(){
@@ -6486,6 +6694,25 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-simulation-seed").addEventListener("click",()=>rismaSimulationAction("seed"));
   $("risma-simulation-reset").addEventListener("click",()=>rismaSimulationAction("reset"));
   $("risma-simulation-end").addEventListener("click",()=>rismaSimulationAction("end"));
+  $("risma-simulation-group-save")?.addEventListener("click",saveRismaSimulationGroup);
+  $("risma-simulation-group")?.addEventListener("change",()=>{
+    const active = Boolean(rismaDetail?.activePeriod?.isSimulation);
+    const selected = Boolean($("risma-simulation-group")?.value);
+    $("risma-simulation-group-save").disabled = active || !selected;
+    $("risma-simulation-start").disabled = active || !selected;
+  });
+  $("risma-dashboard-quests")?.addEventListener("click",event=>{
+    const button = event.target.closest("[data-risma-quick-tab]");
+    if (button) switchRismaTab(button.dataset.rismaQuickTab);
+  });
+  ["ngaji","jumat","poin"].forEach(type=>{
+    $(`risma-intake-toggle-${type}`)?.addEventListener("click",()=>toggleRismaIntake(type));
+    $(`risma-intake-import-${type}`)?.addEventListener("click",()=>importRismaIntake(type));
+    $(`risma-intake-group-${type}`)?.addEventListener("change",()=>{
+      const toggle = $(`risma-intake-toggle-${type}`);
+      if (toggle) toggle.disabled = Boolean(rismaDetail?.activePeriod?.isSimulation) && String($(`risma-intake-group-${type}`)?.value || "") !== String(rismaDetail?.simulationGroupId || "");
+    });
+  });
   $("risma-print-coupon-type").addEventListener("change",updateRismaCouponPrintSummary);
   $("risma-print-coupon-layout").addEventListener("change",updateRismaCouponPrintSummary);
   $("risma-print-coupon-sheets").addEventListener("input",updateRismaCouponPrintSummary);

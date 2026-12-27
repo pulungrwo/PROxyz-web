@@ -2770,3 +2770,75 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 .offline-workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.offline-clear-button{min-height:38px;padding:8px 11px;border:1px solid #d7e0eb;border-radius:11px;background:#fff;color:#5e6d80;font-size:11px;font-weight:750;cursor:pointer}.offline-clear-button:disabled{opacity:.45;cursor:not-allowed}.offline-clear-button:not(:disabled):active{transform:translateY(1px)}@media(max-width:480px){.offline-workspace-actions{width:100%;display:grid;grid-template-columns:1fr}.offline-workspace-actions button{width:100%}}
 
 .admin-install-hub-link{display:inline-block;margin-top:7px;color:#55728f;font-size:10px;font-weight:750;text-decoration:none}.admin-install-hub-link:hover{text-decoration:underline;color:#1c6ca7}
+
+/* RISMA Game Admin V4 — compact season dashboard, mission cards and group intake. */
+#risma-view{--risma-accent:#167fc1;--risma-dark:#102642;--risma-soft:#eef7ff;--risma-gold:#d5a447}
+#risma-view .hero-risma.risma-hero-compact{background:radial-gradient(circle at 90% 8%,rgba(81,190,225,.28),transparent 34%),radial-gradient(circle at 8% 100%,rgba(61,116,206,.28),transparent 42%),linear-gradient(132deg,#0a1930 0%,#12385e 56%,#12617b 100%);border:1px solid rgba(143,202,234,.26);box-shadow:0 18px 42px rgba(7,29,56,.2);color:#f5faff}
+#risma-view .hero-risma.risma-hero-compact::after{width:230px;height:230px;right:-90px;top:-115px;background:rgba(133,215,240,.09);border:1px solid rgba(255,255,255,.09)}
+#risma-view .hero-risma.risma-hero-compact h1,#risma-view .hero-risma.risma-hero-compact h2,#risma-view .hero-risma.risma-hero-compact .risma-summary-stat b,#risma-view .hero-risma.risma-hero-compact .risma-summary-stat span{color:#f7fbff}
+#risma-view .hero-risma.risma-hero-compact .muted,#risma-view .hero-risma.risma-hero-compact p{color:#c4d9ed}
+#risma-view .hero-risma.risma-hero-compact .role-pill{background:rgba(218,239,255,.13);border:1px solid rgba(218,239,255,.23);color:#f1f8ff}
+#risma-view .hero-risma.risma-hero-compact .hero-tool{background:rgba(230,245,255,.13);border:1px solid rgba(221,241,255,.2);color:#f5fbff}
+#risma-view .risma-season-track{margin-top:13px;padding:12px 13px;border:1px solid rgba(207,233,255,.16);border-radius:15px;background:rgba(4,19,39,.24);backdrop-filter:blur(8px)}
+#risma-view .risma-season-track-head{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#b8d6ed;font-size:9px;font-weight:900;letter-spacing:.15em}
+#risma-view .risma-season-track-head strong{color:#fff;font-size:17px;letter-spacing:-.03em}
+#risma-view .risma-season-track-bar{height:8px;margin-top:8px;overflow:hidden;border-radius:99px;background:rgba(227,243,255,.15)}
+#risma-view .risma-season-track-bar span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#42b5df,#9ee8f4 58%,#e8c36b);box-shadow:0 0 15px rgba(99,207,234,.4);transition:width .35s ease}
+#risma-view .risma-season-track p{margin:7px 0 0;color:#c2d8e9;font-size:10.5px;line-height:1.4}
+#risma-view .risma-game-board{position:relative;isolation:isolate;overflow:hidden;margin:14px 0 16px;padding:16px;border:1px solid #1d4b72;border-radius:21px;background:radial-gradient(circle at 100% 0,rgba(35,159,194,.2),transparent 32%),linear-gradient(145deg,#0b1a31,#123456 72%,#14475a);box-shadow:0 15px 34px rgba(12,43,71,.15);color:#f5faff}
+#risma-view .risma-game-board::after{content:"";position:absolute;z-index:-1;width:180px;height:180px;right:-100px;bottom:-110px;border:1px solid rgba(195,230,250,.13);border-radius:50%;box-shadow:0 0 0 22px rgba(195,230,250,.025),0 0 0 46px rgba(195,230,250,.02)}
+#risma-view .risma-game-board-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:12px}
+#risma-view .risma-game-board-head .eyebrow{margin:0 0 4px;color:#83d7ed;font-size:9px;font-weight:900;letter-spacing:.17em}
+#risma-view .risma-game-board-head h3{margin:0;color:#fff;font-size:17px;letter-spacing:-.025em}
+#risma-view .risma-game-board-head p:not(.eyebrow){margin:4px 0 0;color:#b8cee0;font-size:11px}
+#risma-view .risma-mission-count{display:grid;place-items:center;min-width:44px;height:44px;padding:0 8px;border:1px solid rgba(246,211,133,.32);border-radius:14px;background:linear-gradient(145deg,rgba(241,193,94,.2),rgba(241,193,94,.06));color:#f6d88e;font-size:12px;font-weight:900}
+#risma-view .risma-dashboard-quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#risma-view .risma-quest-card{display:flex;align-items:center;gap:9px;min-width:0;min-height:74px;padding:11px;border:1px solid rgba(217,238,255,.16);border-radius:15px;background:rgba(235,247,255,.075);color:#f7fbff;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+#risma-view .risma-quest-card:hover{transform:translateY(-2px);border-color:rgba(116,214,237,.55);background:rgba(235,247,255,.12)}
+#risma-view .risma-quest-card:focus-visible{outline:3px solid #79d8ec;outline-offset:2px}
+#risma-view .risma-quest-card.is-done{border-color:rgba(117,210,165,.28);background:rgba(48,150,111,.13)}
+#risma-view .risma-quest-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(123,207,238,.25);border-radius:11px;background:rgba(43,146,189,.19);color:#85dff0;font-size:14px}
+#risma-view .risma-quest-card.is-done .risma-quest-icon{border-color:rgba(113,213,164,.28);background:rgba(38,157,103,.2);color:#8fe0b5}
+#risma-view .risma-quest-copy{display:grid;gap:4px;flex:1;min-width:0}
+#risma-view .risma-quest-copy strong{overflow:hidden;color:#fff;font-size:11px;font-weight:850;text-overflow:ellipsis;white-space:nowrap}
+#risma-view .risma-quest-copy small{display:-webkit-box;overflow:hidden;color:#bfd1e2;font-size:9.5px;line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#risma-view .risma-quest-action{flex:0 0 auto;color:#9cdef0;font-size:9.5px;font-weight:900}
+#risma-view .risma-quest-card.is-done .risma-quest-action{color:#9ae4bb}
+#risma-view .risma-subtabs{gap:6px;padding:5px;border:1px solid #d7e8f4;border-radius:16px;background:#f1f8fd;overflow-x:auto;scrollbar-width:none}
+#risma-view .risma-subtabs::-webkit-scrollbar{display:none}
+#risma-view .risma-subtabs .subtab{flex:0 0 auto;min-height:40px;padding:8px 12px;border-radius:12px;color:#59758e;font-size:11px;font-weight:800;white-space:nowrap}
+#risma-view .risma-subtabs .subtab.active{background:linear-gradient(135deg,#1689cb,#1765a6);box-shadow:0 5px 14px rgba(24,112,174,.22);color:#fff}
+#risma-view .risma-intake-board{margin-top:14px;border-color:#cfe4f3;background:linear-gradient(145deg,#f7fbff,#eef7fd)}
+#risma-view .risma-intake-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+#risma-view .risma-intake-card{display:grid;align-content:start;gap:9px;min-width:0;padding:12px;border:1px solid #d7e7f3;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(25,68,100,.035)}
+#risma-view .risma-intake-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#risma-view .risma-intake-card-head strong{color:#173653;font-size:13px}
+#risma-view .risma-intake-state{padding:4px 7px;border-radius:99px;background:#eef1f5;color:#68798b;font-size:9px;font-weight:850}
+#risma-view .risma-intake-state.is-open{background:#e3f7ed;color:#18714a}
+#risma-view .risma-intake-card label{display:grid;gap:5px;color:#5c7185;font-size:10px;font-weight:750}
+#risma-view .risma-intake-card select{min-width:0;min-height:37px;padding:7px 9px;border:1px solid #dce6ef;border-radius:10px;background:#fbfdff;color:#1d344b;font-size:11px}
+#risma-view .risma-intake-actions{display:grid;grid-template-columns:1fr;gap:6px}
+#risma-view .risma-intake-actions button{min-height:34px;padding:7px 9px;border-radius:10px;font-size:10px}
+#risma-view .risma-intake-list{display:grid;gap:6px;max-height:210px;overflow:auto}
+#risma-view .risma-intake-row{display:flex;align-items:center;gap:8px;min-width:0;padding:8px;border:1px solid #e5edf4;border-radius:10px;background:#f8fbfe}
+#risma-view .risma-intake-row.is-imported{opacity:.62;background:#f4f7f8}
+#risma-view .risma-intake-row input[type=checkbox]{flex:0 0 auto;width:17px;height:17px;accent-color:#1684c2}
+#risma-view .risma-intake-copy{display:grid;gap:2px;flex:1;min-width:0}
+#risma-view .risma-intake-copy strong{overflow:hidden;color:#203b54;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+#risma-view .risma-intake-copy small{overflow:hidden;color:#718295;font-size:9px;text-overflow:ellipsis;white-space:nowrap}
+#risma-view .risma-intake-count{width:48px;min-height:31px;padding:4px 5px;border:1px solid #d8e4ee;border-radius:8px;background:#fff;color:#1d344b;text-align:center;font-size:11px}
+#risma-view .risma-intake-empty{margin:0;padding:12px 8px;border:1px dashed #d4e3ef;border-radius:10px;color:#8292a2;font-size:10px;text-align:center}
+#risma-view .risma-intake-card .status{min-height:0;margin:0;font-size:10px;line-height:1.4}
+#risma-view .risma-simulation-group-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;margin:12px 0}
+#risma-view .risma-simulation-group-row label{display:grid;gap:5px;color:#526b80;font-size:11px;font-weight:800}
+#risma-view .risma-simulation-group-row select{min-width:0;min-height:42px;padding:8px 10px;border:1px solid #d5e3ee;border-radius:11px;background:#fff;color:#193651;font-size:12px}
+#risma-view .risma-simulation-sample{padding:9px 11px;border:1px dashed #b9d9ed;border-radius:11px;background:#f4faff;color:#42637f;font-size:10px;line-height:1.55}
+#risma-view .risma-owner-control.simulation{border-color:#b9d9ee;background:linear-gradient(145deg,#f7fbff,#eaf5fc)}
+@media(max-width:760px){#risma-view .risma-dashboard-quests{grid-template-columns:1fr}#risma-view .risma-quest-card{min-height:65px}#risma-view .risma-intake-grid{grid-template-columns:1fr}}
+@media(max-width:480px){#risma-view .risma-game-board{padding:13px;border-radius:18px}#risma-view .risma-game-board-head h3{font-size:15px}#risma-view .risma-subtabs .subtab{padding:8px 10px}#risma-view .risma-simulation-group-row{grid-template-columns:1fr}#risma-view .risma-simulation-group-row button{width:100%}}
+@media(prefers-reduced-motion:reduce){#risma-view .risma-quest-card,#risma-view .risma-season-track-bar span{transition:none}}
+#risma-view .risma-intake-select-all{display:flex;align-items:center;gap:7px;padding:3px 2px;color:#526b80;font-size:9.5px;font-weight:800}
+#risma-view .risma-intake-select-all input{width:15px;height:15px;accent-color:#1684c2}
+
+#risma-view .risma-intake-allow-similar{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid #f0dba8;border-radius:9px;background:#fffbeb;color:#805b17;font-size:10px;font-weight:750}
+#risma-view .risma-intake-allow-similar input{width:15px;height:15px;accent-color:#c58a20}

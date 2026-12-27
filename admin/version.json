@@ -1,6 +1,6 @@
 {
-  "version": "1.5.54",
-  "updatedAt": "2026-12-24T00:40:00+07:00",
+  "version": "1.5.56",
+  "updatedAt": "2026-12-27T23:45:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -271,6 +271,17 @@
     "admin-pwa-offline-app-shell-v1154",
     "kas-risma-indexeddb-snapshots-v1154",
     "admin-offline-profile-readonly-v1154",
-    "admin-install-hub-v1154"
+    "admin-install-hub-v1154",
+    "risma-game-dashboard-v1555",
+    "risma-simulation-dedicated-group-v1555",
+    "risma-simulation-group-output-isolation-v1555",
+    "risma-simulation-admin-sop-training-v1555",
+    "risma-group-registration-intake-v1555",
+    "risma-group-registration-reviewed-import-v1555",
+    "risma-compact-admin-navigation-v1555",
+    "risma-intake-near-duplicate-approval-v1555",
+    "risma-intake-group-restricted-commands-v1555",
+    "risma-simulation-saved-group-overlap-revalidation-v1555",
+    "risma-simulation-group-isolation-regression-contract-v1556"
   ]
 }
