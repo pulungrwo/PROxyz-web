@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.58";
+  const ADMIN_BUILD = "1.5.66";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -2701,29 +2701,32 @@
   async function loadRismaGroupCatalog() {
     const requestId = ++rismaGroupCatalogRequest;
     if (!rismaDetail) return;
-    // Hanya Owner yang memilih grup. Admin cukup melihat grup tersimpan; ini
-    // menghindari permintaan katalog yang tidak dibutuhkan dan tidak punya hak.
-    if (rismaDetail.role !== "owner") {
-      const saved = String(rismaDetail.simulationGroupId || "");
-      rismaGroupCatalog = saved ? [{ id:saved, nama:"Grup latihan pilihan Owner", live:false }] : [];
-      rismaGroupCatalogState = { loading:false, warning:"", live:false };
-      renderRismaSimulationControls();
-      return;
-    }
     rismaGroupCatalogState = { loading:true, warning:"", live:false };
     renderRismaSimulationControls();
+    renderRismaIntakeBoard();
     try {
-      const data = await api("/api/risma/simulation/groups");
+      // Endpoint ini membaca daftar grup yang diikuti BOT, bukan grup tempat
+      // akun admin pribadi menjadi anggota. Admin RISMA juga boleh membaca katalog.
+      const data = await api("/api/risma/groups", { timeoutMs:9000 });
       if (requestId !== rismaGroupCatalogRequest) return;
       rismaGroupCatalog = Array.isArray(data.groups) ? data.groups : [];
-      rismaGroupCatalogState = { loading:false, warning:String(data.warning || ""), live:Boolean(data.liveCatalogAvailable) };
+      rismaGroupCatalogState = {
+        loading:false,
+        warning:String(data.warning || ""),
+        live:Boolean(data.liveCatalogAvailable),
+        connected:Boolean(data.connected),
+        count:Number(data.count || data.groups?.length || 0),
+        cachedCount:Number(data.cachedCount || 0),
+        diagnostics:data.diagnostics || null
+      };
     } catch (error) {
       if (requestId !== rismaGroupCatalogRequest) return;
-      console.warn("[RISMA] Katalog grup latihan tidak dapat dimuat:", error?.message || error);
+      console.warn("[RISMA] Katalog grup bot tidak dapat dimuat:", error?.message || error);
       rismaGroupCatalog = [];
-      rismaGroupCatalogState = { loading:false, warning:error?.message || "Daftar grup belum tersedia. Periksa koneksi WhatsApp lalu muat ulang.", live:false };
+      rismaGroupCatalogState = { loading:false, warning:error?.message || "Daftar grup belum tersedia. Periksa koneksi WhatsApp lalu muat ulang.", live:false, connected:false, count:rismaGroupCatalog.length, cachedCount:rismaGroupCatalog.length };
     }
     renderRismaSimulationControls();
+    renderRismaIntakeBoard();
   }
 
   async function loadRisma() {
@@ -2750,7 +2753,13 @@
     if (!select) return;
     const current = String(selected || "");
     select.replaceChildren(new Option(placeholder, ""));
-    options.forEach(group => select.appendChild(new Option(`${group.nama || "Grup WhatsApp"}${group.participantCount ? ` · ${group.participantCount} anggota` : ""}`, group.id)));
+    options.forEach(group => {
+      const suffix = group.live ? " · terverifikasi" : " · tersimpan, perlu verifikasi";
+      const label = `${group.nama || "Grup WhatsApp"}${group.participantCount ? ` · ${group.participantCount} anggota` : ""}${suffix}`;
+      const option = new Option(label, group.id);
+      option.disabled = !group.live && group.id !== current;
+      select.appendChild(option);
+    });
     if (current && ![...select.options].some(option => option.value === current)) {
       select.appendChild(new Option("Grup tersimpan (tidak terdeteksi saat ini)", current));
     }
@@ -2812,7 +2821,7 @@
     const saved = rismaDetail.simulationGroupId || "";
     const options = rismaGroupOptions({ simulation:true });
     const placeholder = rismaGroupCatalogState.loading
-      ? "Mengambil daftar grup WhatsApp…"
+      ? "Memuat grup yang diikuti bot…"
       : options.length ? "Pilih grup khusus latihan…" : "Grup belum tersedia · muat ulang";
     fillRismaGroupSelect(select, saved, options, placeholder);
     const refresh = $("risma-simulation-group-refresh");
@@ -2820,16 +2829,20 @@
     const catalogStatus = $("risma-simulation-group-catalog-status");
     if (catalogStatus) {
       catalogStatus.textContent = rismaGroupCatalogState.loading
-        ? "Menghubungkan ke WhatsApp untuk membaca grup yang diikuti bot…"
-        : rismaGroupCatalogState.warning || (options.length
-          ? `${options.length} grup tersedia${rismaGroupCatalogState.live ? " · daftar langsung dari WhatsApp" : " · daftar cadangan tersimpan"}.`
-          : "Belum ada grup yang dapat dipilih. Pastikan bot sudah masuk ke grup latihan, lalu tekan Muat ulang.");
-      catalogStatus.classList.toggle("is-warning", Boolean(rismaGroupCatalogState.warning));
+        ? "Membaca grup yang diikuti bot PROxyz. Tampilan lain tetap bisa digunakan."
+        : options.length
+          ? `${options.filter(row => row.live).length} grup terverifikasi · ${options.length} dikenal${rismaGroupCatalogState.cachedCount ? ` · ${rismaGroupCatalogState.cachedCount} dari cache` : ""}.${rismaGroupCatalogState.warning ? ` ${rismaGroupCatalogState.warning}` : ""}`
+          : `${rismaGroupCatalogState.warning || "Belum ada grup terbaca."} Status: WhatsApp ${rismaGroupCatalogState.connected ? "ONLINE" : "OFFLINE"}; katalog ${rismaGroupCatalogState.diagnostics?.groupFetchSupported ? "live tersedia" : "live tidak tersedia"}; cache ${rismaGroupCatalogState.cachedCount || 0}. Pastikan bot anggota grup, lalu tekan Muat ulang.`;
+      catalogStatus.classList.toggle("is-warning", Boolean(rismaGroupCatalogState.warning || (!rismaGroupCatalogState.loading && !options.length)));
     }
     const active = Boolean(rismaDetail.activePeriod?.isSimulation);
     select.disabled = active || !owner;
     const saveGroup = $("risma-simulation-group-save");
-    if (saveGroup) { saveGroup.hidden = !owner; saveGroup.disabled = active || !select.value; }
+    if (saveGroup) {
+      const selectedGroup = options.find(row => row.id === select.value);
+      saveGroup.hidden = !owner;
+      saveGroup.disabled = active || !selectedGroup?.live;
+    }
     $("risma-simulation-start").disabled = active || !saved;
     $("risma-simulation-seed").disabled = !active;
     $("risma-simulation-reset").disabled = !active;
@@ -2849,11 +2862,13 @@
     const options = rismaGroupOptions({ intake:true });
     ["ngaji", "jumat", "poin"].forEach(type => {
       const list = lists[type] || { open:false, groupId:"", entries:[] };
-      fillRismaGroupSelect($(`risma-intake-group-${type}`), list.groupId, options, simulation ? "Grup latihan saja…" : "Pilih grup RISMA…");
+      fillRismaGroupSelect($(`risma-intake-group-${type}`), list.groupId, options,
+        rismaGroupCatalogState.loading ? "Membaca grup bot…" : (simulation ? "Grup latihan saja…" : "Pilih grup WhatsApp…"));
       const status = $(`risma-intake-status-${type}`);
       if (status) { status.textContent = list.open ? "Terbuka" : "Tertutup"; status.classList.toggle("is-open", Boolean(list.open)); }
       const groupSelect = $(`risma-intake-group-${type}`);
       const selectedGroup = String(groupSelect?.value || "");
+      if (groupSelect) groupSelect.disabled = Boolean(list.open) || rismaGroupCatalogState.loading || (!options.length && !list.groupId);
       const intakeGroupAllowed = !simulation || selectedGroup === String(rismaDetail.simulationGroupId || "");
       const toggle = $(`risma-intake-toggle-${type}`);
       if (toggle) { toggle.textContent = list.open ? "Tutup pendaftaran" : "Buka pendaftaran"; toggle.disabled = !intakeGroupAllowed; }
@@ -2892,7 +2907,15 @@
       });
     });
     const note = $("risma-intake-board")?.querySelector(".risma-intake-warning");
-    if (note) note.textContent = simulation ? "Mode latihan: daftar hanya boleh menggunakan grup latihan." : "Pendaftar belum menjadi data RISMA sampai admin mengimpornya.";
+    if (note) note.textContent = simulation
+      ? "Mode latihan: Owner dan Admin dapat membuka pendaftaran, memeriksa daftar, dan mengimpor hanya dari grup latihan."
+      : "Owner dan Admin dapat mengelola pendaftaran. Pendaftar belum menjadi data RISMA sampai ditinjau dan diimpor.";
+    const refresh = $("risma-intake-group-refresh");
+    if (refresh) refresh.disabled = Boolean(rismaGroupCatalogState.loading);
+    const status = $("risma-intake-catalog-status");
+    if (status) status.textContent = rismaGroupCatalogState.loading
+      ? "Membaca katalog grup yang diikuti bot…"
+      : rismaGroupCatalogState.warning || (options.length ? `${options.filter(row => row.live).length} grup terverifikasi, ${options.length} grup dikenal.` : "Belum ada grup terbaca. Pastikan bot sudah bergabung dan WhatsApp ONLINE, lalu tekan Muat ulang.");
   }
 
   function switchRismaTab(tab) {
@@ -2947,9 +2970,10 @@
     $("risma-print-coupon-pdf").disabled = !period;
     if ($("risma-print-tarawih-attendance-pdf")) $("risma-print-tarawih-attendance-pdf").disabled = !period;
 
-    // Simulasi hanya mengirim jika grup khusus latihan sudah dipilih.
-    // Backend tetap menjadi pengaman utama dan tidak pernah mengandalkan flag UI ini.
-    const groupBlocked = Boolean(simulation && !rismaDetail.simulationGroupId);
+    // Simulasi tetap boleh mengirim ke grup agar alur bot dapat diuji end-to-end.
+    // Backend mengarahkan seluruh publikasi simulasi hanya ke simulationGroupId
+    // yang telah diverifikasi, dan menolak grup yang bertumpang tindih dengan grup produksi.
+    const groupBlocked = false;
     $("risma-publish-rank-preview").disabled = !period || !hasScores;
     $("risma-publish-rank").disabled = !period || !hasScores || groupBlocked;
     $("risma-publish-rank-pdf").disabled = !period || !hasScores;
@@ -3306,27 +3330,38 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     $("risma-rank-team-count").textContent = wholeNumber.format(teams.length);
 
     if (!scores.length) participantList.appendChild(emptyBox("Belum ada peserta yang masuk peringkat."));
-    else scores.forEach((row,index) => {
+    else {
+      let eligibleRank = 0;
+      scores.forEach((row,index) => {
+      if (!row.disqualified) eligibleRank++;
+      const prizeRank = row.disqualified ? 0 : eligibleRank;
       const card = document.createElement("article");
       card.className = `risma-rank-card participant risma-rank-row-card${row.disqualified?" disqualified":""}`;
       const rank = document.createElement("span");
       const winnerLimit = Number(rismaDetail?.settings?.individualWinnerCount||10);
-      rank.className = `risma-rank-number${!row.disqualified && index+1<=winnerLimit ? ` rank-award rank-award-${index+1}` : ""}`;
+      rank.className = `risma-rank-number${prizeRank > 0 && prizeRank<=winnerLimit ? ` rank-award rank-award-${prizeRank}` : ""}`;
       renderRismaRankMark(rank,index,Boolean(row.disqualified));
       const info = document.createElement("div"); info.className = "risma-rank-info";
       const headline = document.createElement("div"); headline.className = "risma-rank-name-line";
       const title = document.createElement("strong"); title.textContent = row.name; if(row.disqualified) title.className="risma-disqualified-name";
       const points = document.createElement("b");
-      points.className = `risma-rank-points${!row.disqualified && index+1<=winnerLimit ? ` rank-award rank-award-${index+1}` : ""}`; points.textContent = `${number.format(row.totalPoints || 0)} poin`;
+      points.className = `risma-rank-points${prizeRank > 0 && prizeRank<=winnerLimit ? ` rank-award rank-award-${prizeRank}` : ""}`; points.textContent = `${number.format(row.totalPoints || 0)} poin`;
       headline.append(title,points);
       if(row.disqualified){const badge=document.createElement("span");badge.className="risma-dq-badge";badge.textContent="DISKUALIFIKASI";headline.appendChild(badge);}
       const meta = document.createElement("span"); meta.textContent = participantWeekSummary(row);
       info.append(headline,meta);
+      if (prizeRank > 0 && prizeRank <= winnerLimit) {
+        const amount = Number(rismaDetail?.settings?.individualPrizeAmounts?.[String(prizeRank)] || 0);
+        const prize = document.createElement("span"); prize.className = "risma-prize-award";
+        prize.textContent = amount > 0 ? `🏆 Hadiah ${rupiah.format(amount)}` : "🏆 Hadiah belum diatur";
+        info.appendChild(prize);
+      }
       card.append(rank,info);
       participantList.appendChild(card);
       const eligibleCount=scores.filter(item=>!item.disqualified).length;
-      if(!row.disqualified && index+1===winnerLimit && eligibleCount>winnerLimit) appendRismaRankCutoff(participantList,`Batas penerima penghargaan · Top ${winnerLimit}`);
-    });
+      if(prizeRank===winnerLimit && eligibleCount>winnerLimit) appendRismaRankCutoff(participantList,`Batas penerima penghargaan · Top ${winnerLimit}`);
+      });
+    }
 
     if (!teams.length) teamList.appendChild(emptyBox("Tim belum disusun. Tim awal dibuat setelah input Minggu 1."));
     else teams.forEach((row,index) => {
@@ -3343,8 +3378,18 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
       average.className = `risma-rank-points risma-team-average${index+1<=teamWinnerLimit ? ` rank-award rank-award-${index+1}` : ""}`; average.textContent = `Ø ${number.format(row.averagePoints || 0)} poin`;
       headline.append(title,average);
       const memberNames = (row.members || []).map(x => `${x.name} (${number.format(x.totalPoints || 0)} poin)`).join(" · ") || "Belum ada anggota";
-      const meta = document.createElement("span"); meta.textContent = `Total ${number.format(row.totalPoints || 0)} poin · ${memberNames}`;
+      const meta = document.createElement("span"); meta.textContent = `Total ${number.format(row.totalPoints || 0)} poin · ${(row.members || []).length} anggota · ${memberNames}`;
       info.append(headline,meta);
+      if (index+1 <= teamWinnerLimit) {
+        const perMember = Number(rismaDetail?.settings?.teamPrizePerMemberAmounts?.[String(index+1)] || 0);
+        const memberCount = (row.members || []).length;
+        const totalPrize = perMember * memberCount;
+        const prize = document.createElement("span"); prize.className = "risma-prize-award risma-team-prize-award";
+        prize.textContent = perMember > 0
+          ? `🏆 Hadiah squad ${rupiah.format(totalPrize)} · ${memberCount} × ${rupiah.format(perMember)}/anggota`
+          : "🏆 Hadiah squad belum diatur";
+        info.appendChild(prize);
+      }
       card.append(rank,info);
       teamList.appendChild(card);
       const teamLimit=Number(rismaDetail?.settings?.teamWinnerCount||3);
@@ -3692,6 +3737,37 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     fillRismaCouponCountSelect($("risma-coupon-edit-count"), Number($("risma-coupon-edit-count")?.value||1));
   }
 
+  function renderRismaPrizeFields(){
+    const settings = rismaDetail?.settings || {};
+    const owner = rismaDetail?.role === "owner";
+    const active = Boolean(rismaDetail?.activePeriod);
+    const individualCount = Math.max(1, Math.min(100, Number($("risma-setting-rank")?.value || settings.individualWinnerCount || 10)));
+    const teamCount = Math.max(1, Math.min(50, Number($("risma-setting-team")?.value || settings.teamWinnerCount || 3)));
+    const individualHost = $("risma-individual-prize-fields");
+    const teamHost = $("risma-team-prize-fields");
+    const render = (host, count, map, attribute, unitLabel) => {
+      if (!host) return;
+      const previous = new Map([...host.querySelectorAll(`[${attribute}]`)].map(input => [input.getAttribute(attribute), input.value]));
+      host.replaceChildren();
+      for (let rank=1; rank<=count; rank++) {
+        const label = document.createElement("label");
+        label.className = "risma-prize-field";
+        const title = document.createElement("span");
+        title.textContent = `Juara ${rank}`;
+        const input = document.createElement("input");
+        input.type = "number"; input.min = "0"; input.max = "1000000000"; input.step = "1000"; input.inputMode = "numeric";
+        input.setAttribute(attribute, String(rank));
+        input.value = previous.get(String(rank)) ?? String(map?.[String(rank)] ?? 0);
+        input.disabled = !owner || !active;
+        input.setAttribute("aria-label", `Hadiah ${unitLabel} peringkat ${rank} dalam rupiah`);
+        const suffix = document.createElement("small"); suffix.textContent = unitLabel;
+        label.append(title, input, suffix); host.appendChild(label);
+      }
+    };
+    render(individualHost, individualCount, settings.individualPrizeAmounts, "data-risma-prize-individual", "Rp / pemenang");
+    render(teamHost, teamCount, settings.teamPrizePerMemberAmounts, "data-risma-prize-team", "Rp / anggota");
+  }
+
   function renderRismaSettings(){
     const settings=rismaDetail?.settings; const owner=rismaDetail?.role==="owner"; const period=rismaDetail?.activePeriod;
     const form=$("risma-settings-form"), template=$("risma-template-form");
@@ -3705,12 +3781,12 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
       ? "Minggu 2 sudah diinput. Susunan tim dikunci dan tidak dapat diacak ulang."
       : "Hanya Owner. Acak ulang tersedia sampai sebelum Minggu 2 diinput.";
     const defaultScoring={1:1,2:2,3:3,4:4,5:6,6:7.5,7:9};
-    if(!settings){ $("risma-setting-khatam-password").value=""; $("risma-setting-rank").value="10"; $("risma-setting-team").value="3"; $("risma-setting-coupon-max").value="3"; $("risma-setting-ngaji").checked=true; $("risma-setting-taraweh").checked=true; $("risma-setting-tadarus").checked=true; $("risma-setting-jumat").checked=true; $("risma-setting-tadarus-auto-enabled").checked=true; $("risma-tadarus-min").value="15"; $("risma-tadarus-second").value="50"; $("risma-tadarus-third").value="75"; $("risma-tadarus-max").value="2"; for(let attendance=1;attendance<=7;attendance++) $("risma-setting-score-"+attendance).value=String(defaultScoring[attendance]); syncRismaCouponCountSelects(); syncRismaTemplateForm(); return; }
+    if(!settings){ $("risma-setting-khatam-password").value=""; $("risma-setting-rank").value="10"; $("risma-setting-team").value="3"; $("risma-setting-coupon-max").value="3"; $("risma-setting-ngaji").checked=true; $("risma-setting-taraweh").checked=true; $("risma-setting-tadarus").checked=true; $("risma-setting-jumat").checked=true; $("risma-setting-tadarus-auto-enabled").checked=true; $("risma-tadarus-min").value="15"; $("risma-tadarus-second").value="50"; $("risma-tadarus-third").value="75"; $("risma-tadarus-max").value="2"; for(let attendance=1;attendance<=7;attendance++) $("risma-setting-score-"+attendance).value=String(defaultScoring[attendance]); syncRismaCouponCountSelects(); syncRismaTemplateForm(); renderRismaPrizeFields(); return; }
     $("risma-setting-rank").value=String(settings.individualWinnerCount||10); $("risma-setting-team").value=String(settings.teamWinnerCount||3); $("risma-setting-coupon-max").value=String(settings.maxCouponsPerRecipient||3);
     $("risma-setting-ngaji").checked=settings.couponEnabled?.ngaji!==false; $("risma-setting-taraweh").checked=settings.couponEnabled?.taraweh!==false; $("risma-setting-tadarus").checked=settings.couponEnabled?.tadarus!==false; $("risma-setting-jumat").checked=settings.couponEnabled?.jumat!==false;
     const ts=settings.tadarus||{}; $("risma-setting-khatam-password").value=""; $("risma-setting-khatam-password").placeholder=ts.khatamPasswordConfigured?"Kosongkan jika tidak mengubah (sudah diatur)":"Buat sandi baru (minimal 4 karakter)"; $("risma-setting-tadarus-auto-enabled").checked=ts.enabled!==false; $("risma-tadarus-min").value=String(ts.minAttendancePercent??15); $("risma-tadarus-second").value=String(ts.secondAttendancePercent??50); $("risma-tadarus-third").value=String(ts.thirdAttendancePercent??75); $("risma-tadarus-max").value=String(ts.maxCoupons||2);
     for(let attendance=1;attendance<=7;attendance++) $("risma-setting-score-"+attendance).value=String(settings.scoring?.[attendance] ?? defaultScoring[attendance]);
-    syncRismaCouponCountSelects(); syncRismaTemplateForm();
+    syncRismaCouponCountSelects(); syncRismaTemplateForm(); renderRismaPrizeFields();
   }
 
   function setDisabled(id, value){ const el=$(id); if(el) el.disabled=Boolean(value); }
@@ -3821,7 +3897,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
 
   async function publishRismaRank(){
     if(!rismaDetail?.activePeriod)return;
-    await sendRismaPublication("rank", "risma-publish-status", "Kirim ranking lengkap peserta dan tim ke semua grup yang terinstal RISMA?");
+    await sendRismaPublication("rank", "risma-publish-status", "Kirim Rank Solo dan Rank Squad ke semua grup RISMA yang terpasang?");
   }
 
   async function sendRismaPublicationPdf(kind, statusId){
@@ -4282,7 +4358,35 @@ ${row.label}`))return;
     }catch(error){setStatus($("risma-log-status"),error.message,"error");}
   }
 
-  async function saveRismaSettings(event){ event.preventDefault(); setStatus($("risma-settings-status"),"Menyimpan pengaturan…"); try{ const scoring={}; for(let attendance=1;attendance<=7;attendance++) scoring[attendance]=$("risma-setting-score-"+attendance).value; const data=await api("/api/risma/settings",{method:"PUT",body:JSON.stringify({individualWinnerCount:Number($("risma-setting-rank").value),teamWinnerCount:Number($("risma-setting-team").value),maxCouponsPerRecipient:Number($("risma-setting-coupon-max").value),scoring,couponEnabled:{ngaji:$("risma-setting-ngaji").checked,taraweh:$("risma-setting-taraweh").checked,tadarus:$("risma-setting-tadarus").checked,jumat:$("risma-setting-jumat").checked},tadarus:{enabled:$("risma-setting-tadarus-auto-enabled").checked,minAttendancePercent:Number($("risma-tadarus-min").value),secondAttendancePercent:Number($("risma-tadarus-second").value),thirdAttendancePercent:Number($("risma-tadarus-third").value),maxCoupons:Number($("risma-tadarus-max").value),khatamPassword:$("risma-setting-khatam-password").value.trim() || undefined}})}); rismaDetail=data.risma; $("risma-setting-khatam-password").value=""; renderRisma(); setStatus($("risma-settings-status"),"Pengaturan tersimpan dan poin mingguan disinkronkan.","success"); }catch(error){setStatus($("risma-settings-status"),error.message,"error");} }
+  async function saveRismaSettings(event){
+    event.preventDefault();
+    setStatus($("risma-settings-status"),"Menyimpan pengaturan…");
+    try{
+      const scoring={};
+      for(let attendance=1;attendance<=7;attendance++) scoring[attendance]=$("risma-setting-score-"+attendance).value;
+      const collectPrizeMap = selector => Object.fromEntries([...document.querySelectorAll(selector)].map(input => [input.getAttribute(selector.includes("individual") ? "data-risma-prize-individual" : "data-risma-prize-team"), Number(input.value || 0)]));
+      const individualPrizeAmounts = collectPrizeMap("[data-risma-prize-individual]");
+      const teamPrizePerMemberAmounts = collectPrizeMap("[data-risma-prize-team]");
+      const data=await api("/api/risma/settings",{
+        method:"PUT",
+        body:JSON.stringify({
+          individualWinnerCount:Number($("risma-setting-rank").value),
+          teamWinnerCount:Number($("risma-setting-team").value),
+          individualPrizeAmounts,
+          teamPrizePerMemberAmounts,
+          maxCouponsPerRecipient:Number($("risma-setting-coupon-max").value),
+          scoring,
+          couponEnabled:{ngaji:$("risma-setting-ngaji").checked,taraweh:$("risma-setting-taraweh").checked,tadarus:$("risma-setting-tadarus").checked,jumat:$("risma-setting-jumat").checked},
+          tadarus:{enabled:$("risma-setting-tadarus-auto-enabled").checked,minAttendancePercent:Number($("risma-tadarus-min").value),secondAttendancePercent:Number($("risma-tadarus-second").value),thirdAttendancePercent:Number($("risma-tadarus-third").value),maxCoupons:Number($("risma-tadarus-max").value),khatamPassword:$("risma-setting-khatam-password").value.trim() || undefined}
+        })
+      });
+      rismaDetail=data.risma;
+      $("risma-setting-khatam-password").value="";
+      renderRisma();
+      setStatus($("risma-settings-status"),"Aturan, hadiah Player Rank, dan hadiah Squad Rank berhasil disimpan.","success");
+    }catch(error){setStatus($("risma-settings-status"),error.message,"error");}
+  }
+
   async function saveRismaTemplate(event){ event.preventDefault(); const type=$("risma-template-type").value; setStatus($("risma-template-status"),"Menyimpan template…"); try{const data=await api(`/api/risma/coupon-template/${encodeURIComponent(type)}`,{method:"PUT",body:JSON.stringify({title:$("risma-template-title").value,slogan:$("risma-template-slogan").value,footer:$("risma-template-footer").value,palette:$("risma-template-palette").value})});rismaDetail=data.risma;renderRisma();setStatus($("risma-template-status"),"Template tersimpan.","success");}catch(error){setStatus($("risma-template-status"),error.message,"error");}}
   async function resetRismaTemplate(){ const type=$("risma-template-type").value;if(!confirm("Kembalikan template kupon ini ke desain bawaan?"))return;setStatus($("risma-template-status"),"Mengembalikan template…");try{const data=await api(`/api/risma/coupon-template/${encodeURIComponent(type)}`,{method:"POST",body:"{}"});rismaDetail=data.risma;renderRisma();setStatus($("risma-template-status"),"Template kembali ke default.","success");}catch(error){setStatus($("risma-template-status"),error.message,"error");}}
 
@@ -6773,6 +6877,9 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-simulation-group-refresh")?.addEventListener("click", () => {
     void loadRismaGroupCatalog();
   });
+  $("risma-intake-group-refresh")?.addEventListener("click", () => {
+    void loadRismaGroupCatalog();
+  });
   $("risma-simulation-group")?.addEventListener("change",()=>{
     const active = Boolean(rismaDetail?.activePeriod?.isSimulation);
     const selected = Boolean($("risma-simulation-group")?.value);
@@ -6805,6 +6912,8 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-log-refresh").addEventListener("click",()=>loadRismaLogs().catch(error=>setStatus($("risma-log-status"),error.message,"error")));
   $("risma-team-rebuild").addEventListener("click",async()=>{if(!confirm("Acak ulang tim berdasarkan poin terbaru? Setelah Minggu 2 diinput fitur ini akan terkunci."))return;setStatus($("risma-team-rebuild-status"),"Menyusun ulang tim…");try{const data=await api("/api/risma/teams/rebuild",{method:"POST",body:"{}"});rismaDetail=data.risma;renderRisma();setStatus($("risma-team-rebuild-status"),"Tim berhasil diacak ulang.","success");}catch(error){setStatus($("risma-team-rebuild-status"),error.message,"error");}});
   $("risma-settings-form").addEventListener("submit",saveRismaSettings);
+  $("risma-setting-rank")?.addEventListener("change",renderRismaPrizeFields);
+  $("risma-setting-team")?.addEventListener("change",renderRismaPrizeFields);
   function rismaFabResetMenu(){
     const menu=$("risma-fab-menu"); if(!menu) return;
     menu.innerHTML=`

@@ -1338,7 +1338,7 @@ img,video,canvas,svg{max-width:100%}
 /* END RISMA HERO COUPON INLINE V1.1.3 */
 
 
-/* BEGIN RISMA GAME INLINE + SCORING SETTINGS V1.1.4 */
+/* BEGIN RISMA POIN INLINE + SCORING SETTINGS V1.1.4 */
 .risma-scoring-fieldset{min-width:0}
 .risma-scoring-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .risma-scoring-grid label{min-width:0;gap:5px;font-size:11px;text-align:center}
@@ -1363,7 +1363,7 @@ img,video,canvas,svg{max-width:100%}
   #risma-view .risma-score-line>.score-pill{font-size:8.8px!important;padding:4px 5px!important}
   #risma-view .risma-score-line>.risma-mini-action{font-size:8.8px!important;padding:4px 5px!important}
 }
-/* END RISMA GAME INLINE + SCORING SETTINGS V1.1.4 */
+/* END RISMA POIN INLINE + SCORING SETTINGS V1.1.4 */
 
 
 /* BEGIN RISMA LIGHT BLUE THEME V1.1.5 */
@@ -1738,7 +1738,7 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 
 /* RISMA V3.0 — rank awards, separator, stamp-aware UI */
 #risma-view .risma-rank-section + .risma-rank-section{border-top:1px solid #cfe0ea;padding-top:18px;position:relative}
-#risma-view .risma-rank-section + .risma-rank-section::before{content:"RANK TIM";position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:0 10px;background:#fff;color:#2b80b9;font-size:9px;font-weight:900;letter-spacing:.08em}
+#risma-view .risma-rank-section + .risma-rank-section::before{content:"RANK SQUAD";position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:0 10px;background:#fff;color:#2b80b9;font-size:9px;font-weight:900;letter-spacing:.08em}
 #risma-view .risma-rank-number.rank-award-1,#risma-view .risma-rank-points.rank-award-1{background:#fef3c7!important;color:#92400e!important;border-color:#f6d88a!important}
 #risma-view .risma-rank-number.rank-award-2,#risma-view .risma-rank-points.rank-award-2{background:#e5e7eb!important;color:#374151!important;border-color:#d1d5db!important}
 #risma-view .risma-rank-number.rank-award-3,#risma-view .risma-rank-points.rank-award-3{background:#fde7d9!important;color:#9a3412!important;border-color:#f4b894!important}
@@ -2908,7 +2908,7 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 @media(max-width:480px){#risma-view .risma-period-launch-fields{grid-template-columns:1fr}#risma-view .risma-period-launch{padding:12px}#risma-view .risma-period-launch-actions{flex-direction:column}#risma-view .risma-training-arena{padding:13px!important}}
 
 
-/* RISMA Game V1.5.58 — high-contrast arena and live group catalogue. */
+/* RISMA Game V1.5.61 — high-contrast arena and live group catalogue. */
 #risma-view .risma-owner-control.simulation.risma-training-arena{
   border:1px solid #2d6689!important;
   background:radial-gradient(circle at 92% 0,rgba(42,190,226,.20),transparent 34%),radial-gradient(circle at 0 100%,rgba(34,101,183,.22),transparent 42%),linear-gradient(145deg,#07182d 0%,#0d2b49 58%,#10495b 100%)!important;
@@ -2962,3 +2962,135 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
   #risma-view .risma-simulation-group-row button{width:100%}
 }
 @media(max-width:380px){#risma-view .risma-simulation-group-row{grid-template-columns:1fr!important}}
+
+/* RISMA Game V1.5.61 — high-contrast season header, prize controls and group tools. */
+#risma-view .hero-risma.risma-hero-compact{
+  position:relative!important;overflow:hidden!important;
+  background:radial-gradient(circle at 95% 0,rgba(0,214,255,.24),transparent 30%),radial-gradient(circle at 3% 100%,rgba(42,93,255,.24),transparent 42%),linear-gradient(132deg,#071426 0%,#0b2442 48%,#103d58 100%)!important;
+  border:1px solid #245779!important;color:#f4faff!important;
+  box-shadow:0 18px 42px rgba(4,21,40,.24),inset 0 1px rgba(255,255,255,.08)!important;
+}
+#risma-view .hero-risma.risma-hero-compact::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(135,220,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(135,220,255,.18) 1px,transparent 1px);background-size:28px 28px;mask-image:linear-gradient(120deg,#000,transparent 75%)}
+#risma-view .hero-risma.risma-hero-compact::after{width:250px!important;height:250px!important;right:-100px!important;top:-130px!important;background:rgba(35,196,240,.10)!important;border:1px solid rgba(108,228,255,.18);box-shadow:0 0 0 22px rgba(31,144,202,.045),0 0 0 48px rgba(31,144,202,.035)!important}
+#risma-view .risma-game-brand-head{align-items:flex-start!important;gap:12px;position:relative;z-index:1}
+#risma-view .risma-game-brand-copy{min-width:0;flex:1}
+#risma-view .risma-game-brand-kicker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 9px;color:#8feaff;font-size:9px;font-weight:950;letter-spacing:.15em}
+#risma-view .risma-game-brand-kicker span{display:inline-flex;align-items:center;gap:5px}
+#risma-view .risma-game-brand-kicker i{font-size:10px}
+#risma-view .risma-game-brand-live{padding:4px 7px;border:1px solid rgba(72,220,179,.35);border-radius:99px;background:rgba(14,105,93,.28);color:#91f2d4;letter-spacing:.08em}
+#risma-view .risma-game-brand-live i{font-size:6px;color:#4ce0ad}
+#risma-view .hero-risma h2,#risma-view .hero-risma #risma-name{color:#fff!important;font-size:clamp(25px,6vw,34px)!important;font-weight:950!important;letter-spacing:-.045em!important;line-height:1.03;text-shadow:0 3px 20px rgba(0,0,0,.2)}
+#risma-view .hero-risma .hero-sub,#risma-view .hero-risma #risma-period{margin-top:7px;color:#c5dced!important;font-weight:650}
+#risma-view .hero-risma .eyebrow.light{color:#88e6fb!important}
+#risma-view .risma-game-brand-side{display:grid;justify-items:center;gap:8px;flex:0 0 auto}
+#risma-view .risma-game-emblem{width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,211,112,.55);border-radius:15px;background:linear-gradient(145deg,#73521c,#392e28);color:#ffe49b;font-size:20px;box-shadow:0 0 22px rgba(255,190,69,.14),inset 0 1px rgba(255,255,255,.18)}
+#risma-view .hero-risma .role-pill{border:1px solid rgba(109,213,247,.34)!important;background:rgba(11,46,73,.82)!important;color:#dcf5ff!important;font-size:9px!important;font-weight:900}
+#risma-view .risma-hero-compact .risma-summary-stack{position:relative;z-index:1;margin-top:16px}
+#risma-view .risma-hero-compact .risma-summary-stat,#risma-view .risma-hero-compact .risma-summary-row-coupons{background:linear-gradient(145deg,rgba(20,57,88,.94),rgba(12,39,65,.94))!important;border:1px solid rgba(100,190,224,.27)!important;box-shadow:inset 0 1px rgba(255,255,255,.06)!important;backdrop-filter:none!important}
+#risma-view .risma-summary-stat span{color:#a9c8dc!important}
+#risma-view .risma-summary-stat b{color:#f5fbff!important;font-size:22px!important;font-weight:950}
+#risma-view .risma-hero-compact .risma-season-track{position:relative;z-index:1;background:linear-gradient(140deg,#102f4a,#0b2138)!important;border:1px solid rgba(93,185,224,.26)!important;color:#e8f7ff!important}
+#risma-view .risma-hero-compact .risma-season-track-head span{color:#8eddf4!important}
+#risma-view .risma-hero-compact .risma-season-track-head strong{color:#fff!important}
+#risma-view .risma-hero-compact .risma-season-track-bar{background:#294761!important}
+#risma-view .risma-hero-compact .risma-season-track-bar span{background:linear-gradient(90deg,#18a8dc,#65e4ee)!important;box-shadow:0 0 12px rgba(63,220,245,.38)}
+#risma-view .risma-hero-compact #risma-season-caption{color:#b8d6e8!important}
+#risma-view .risma-hero-compact .hero-tool{border-color:#315f7c!important;background:#143a5a!important;color:#e5f7ff!important}
+#risma-view .risma-hero-compact .hero-tool:hover{background:#1a5276!important}
+#risma-view .risma-prize-fieldset{border-color:#c8ddec;background:linear-gradient(145deg,#f8fbff,#eef6fc)}
+#risma-view .risma-prize-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#risma-view .risma-prize-field{display:grid;gap:5px;padding:9px;border:1px solid #d4e4ef;border-radius:12px;background:#fff;color:#183c58;font-size:11px;font-weight:850}
+#risma-view .risma-prize-field input{width:100%;min-height:39px;padding:8px 9px;border:1px solid #c6d8e5;border-radius:9px;background:#f9fcff;color:#132f49;font-size:14px;font-weight:850}
+#risma-view .risma-prize-field small{color:#668198;font-size:9px;font-weight:700}
+#risma-view .risma-prize-example{display:block;margin-top:8px;padding:9px 10px;border-radius:10px;background:#e7f6ee;color:#176044;font-weight:800}
+#risma-view .risma-prize-award{display:inline-flex;align-self:flex-start;max-width:100%;margin-top:5px;padding:5px 8px;border:1px solid #f2d38a;border-radius:8px;background:linear-gradient(135deg,#fff8df,#ffefbd);color:#7c4a05!important;font-size:10px!important;font-weight:900;line-height:1.4;white-space:normal}
+#risma-view .risma-team-prize-award{border-color:#b8d6ed;background:linear-gradient(135deg,#eaf6ff,#dceeff);color:#124d78!important}
+#risma-view .risma-group-catalog-status{margin:0;padding:9px 11px;border:1px solid #c8ddea;border-radius:10px;background:#f1f8fd;color:#315b76;font-size:11px;line-height:1.55}
+#risma-view .risma-group-catalog-status.is-warning{border-color:#edcf8c;background:#fff8e8;color:#805717}
+#risma-view .risma-intake-card-head{align-items:center}
+#risma-view #risma-intake-group-refresh{flex:0 0 auto;min-height:34px}
+@media(max-width:480px){#risma-view .risma-game-emblem{width:40px;height:40px;border-radius:13px}#risma-view .risma-prize-fields{gap:7px}#risma-view .risma-prize-field{padding:7px}}
+
+
+/* RISMA Game V1.5.61 — compact e-sports season identity and clearer registration controls. */
+/* RISMA Game V1.5.66 — canonical leaderboard labels: Rank Solo and Rank Squad. */
+#risma-view .hero-risma.risma-hero-compact{
+  min-height:0!important;padding:18px 16px 15px!important;
+  background:
+    radial-gradient(ellipse at 92% 15%,rgba(38,226,255,.24),transparent 27%),
+    radial-gradient(ellipse at 6% 100%,rgba(41,103,255,.22),transparent 40%),
+    linear-gradient(128deg,#061426 0%,#0a203b 47%,#0d3652 100%)!important;
+  border:1px solid rgba(65,180,224,.48)!important;
+  box-shadow:0 18px 40px rgba(4,23,43,.2),inset 0 1px rgba(255,255,255,.12)!important;
+}
+#risma-view .risma-game-brand-kicker{margin-bottom:8px!important;color:#83e9ff!important;font-size:9px!important;letter-spacing:.19em!important}
+#risma-view .risma-game-brand-live{border-color:rgba(57,231,176,.45)!important;background:rgba(16,138,105,.2)!important;color:#a6ffdb!important}
+#risma-view .hero-risma #risma-name{font-size:clamp(27px,7vw,36px)!important;letter-spacing:-.055em!important;text-transform:uppercase!important}
+#risma-view .hero-risma #risma-period{display:inline-flex!important;align-items:center!important;gap:6px!important;margin-top:8px!important;padding:5px 9px!important;border:1px solid rgba(131,202,235,.25)!important;border-radius:9px!important;background:rgba(5,24,45,.5)!important;color:#d7f2ff!important;font-size:11px!important}
+#risma-view .risma-game-emblem{width:52px!important;height:52px!important;border-radius:17px!important;background:linear-gradient(145deg,#ffe4a0,#b87a22 54%,#5f421d)!important;border:1px solid #ffdfa0!important;color:#422a0b!important;font-size:22px!important;box-shadow:0 0 0 5px rgba(244,190,76,.08),0 8px 25px rgba(0,0,0,.22)!important}
+#risma-view .risma-hero-compact .risma-summary-stack{margin-top:14px!important}
+#risma-view .risma-hero-compact .risma-summary-stat{min-height:66px!important;padding:11px 12px!important;background:linear-gradient(145deg,rgba(22,62,96,.96),rgba(9,35,61,.96))!important;border:1px solid rgba(107,191,226,.26)!important;border-radius:14px!important}
+#risma-view .risma-hero-compact .risma-summary-stat span{color:#add1e5!important;font-size:10px!important;font-weight:750!important}
+#risma-view .risma-hero-compact .risma-summary-stat b{color:#fff!important;font-size:23px!important;text-shadow:0 2px 14px rgba(46,204,255,.18)}
+#risma-view .risma-season-track{background:linear-gradient(145deg,rgba(4,19,38,.9),rgba(12,48,75,.9))!important;border-color:rgba(99,185,220,.25)!important}
+#risma-view .risma-season-track-head strong{color:#fff!important}
+#risma-view .risma-season-track-bar span{background:linear-gradient(90deg,#27b7e8,#53e1e4 65%,#ffcd68)!important}
+#risma-view .risma-training-arena{background:radial-gradient(ellipse at 100% 0,rgba(0,212,255,.19),transparent 34%),linear-gradient(142deg,#07172b,#0b2946 58%,#0d4255)!important;border-color:#285d7d!important}
+#risma-view .risma-training-arena .risma-simulation-group-row select{color:#102e49!important;background:#f7fbff!important;border:1px solid #81c7e9!important;box-shadow:0 0 0 3px rgba(55,180,232,.09)!important}
+#risma-view .risma-training-arena .risma-group-catalog-status{background:rgba(3,20,39,.48)!important;border-color:rgba(113,198,231,.2)!important;color:#d5ecf9!important}
+#risma-view .risma-training-arena .risma-group-catalog-status.is-warning{background:rgba(105,67,20,.34)!important;border-color:rgba(247,190,91,.4)!important;color:#ffe4b1!important}
+#risma-view .risma-training-arena .risma-owner-inline input{background:#f7fbff!important;color:#102e49!important}
+#risma-view .risma-intake-board{border:1px solid #2a5878!important;background:linear-gradient(145deg,#0a1b30,#112e49)!important;color:#f3f9ff!important;box-shadow:0 14px 32px rgba(5,24,43,.12)!important}
+#risma-view .risma-intake-board .risma-owner-control-head h3{color:#fff!important}
+#risma-view .risma-intake-board .risma-owner-control-head .muted{color:#c0d7e7!important}
+#risma-view .risma-intake-board .risma-intake-card{border:1px solid rgba(119,183,216,.24)!important;background:linear-gradient(145deg,#153653,#102940)!important;box-shadow:inset 0 1px rgba(255,255,255,.05)!important}
+#risma-view .risma-intake-board .risma-intake-card-head strong{color:#f6fbff!important}
+#risma-view .risma-intake-board .risma-intake-card label{color:#c5dceb!important}
+#risma-view .risma-intake-board .risma-intake-card select{background:#f8fcff!important;color:#15344f!important;border-color:#87c2e2!important}
+#risma-view .risma-intake-board .risma-intake-row{border-color:rgba(146,195,220,.2)!important;background:rgba(5,23,42,.42)!important}
+#risma-view .risma-intake-board .risma-intake-copy strong{color:#fff!important}
+#risma-view .risma-intake-board .risma-intake-copy small{color:#bad0df!important}
+#risma-view .risma-intake-board .risma-intake-empty{border-color:rgba(151,198,221,.28)!important;color:#c7ddea!important}
+#risma-view .risma-intake-board .risma-intake-select-all{color:#d4e7f3!important}
+#risma-view .risma-intake-board .risma-intake-allow-similar{background:rgba(104,72,19,.28)!important;border-color:rgba(242,200,108,.35)!important;color:#ffe4ac!important}
+#risma-view .risma-intake-board .risma-group-catalog-status{background:rgba(4,21,38,.5)!important;border-color:rgba(115,190,221,.22)!important;color:#d7ebf7!important}
+#risma-view .risma-intake-board .risma-group-catalog-status.is-warning{background:rgba(108,67,18,.28)!important;border-color:rgba(246,195,96,.35)!important;color:#ffe2a5!important}
+#risma-view .risma-intake-board .risma-intake-card .status{color:#d4e8f4!important}
+#risma-view .risma-intake-board .risma-intake-state{background:#29445b!important;color:#d5e9f6!important}
+#risma-view .risma-intake-board .risma-intake-state.is-open{background:#124f44!important;color:#a5f4cf!important}
+@media(max-width:560px){
+  #risma-view .hero-risma.risma-hero-compact{padding:15px 13px 13px!important}
+  #risma-view .risma-game-brand-head{gap:8px!important}
+  #risma-view .risma-game-emblem{width:44px!important;height:44px!important;font-size:19px!important}
+  #risma-view .risma-hero-compact .risma-summary-stat{min-height:60px!important;padding:9px!important}
+  #risma-view .risma-hero-compact .risma-summary-stat b{font-size:20px!important}
+}
+
+
+/* RISMA Game V1.5.61 — ranked season header, crisp esports contrast. */
+#risma-view .hero-risma.risma-hero-compact{isolation:isolate;background:radial-gradient(ellipse at 82% 12%,rgba(0,229,255,.24),transparent 25%),radial-gradient(ellipse at 4% 85%,rgba(33,104,255,.25),transparent 38%),linear-gradient(132deg,#050f20 0%,#0a1e38 46%,#10435a 100%)!important;border:1px solid rgba(93,207,242,.55)!important}
+#risma-view .hero-risma.risma-hero-compact .risma-game-brand-head{padding:2px 0 13px!important;border-bottom:1px solid rgba(120,207,237,.22)!important}
+#risma-view .hero-risma .risma-game-brand-kicker{font-size:9px!important;letter-spacing:.2em!important;color:#81efff!important;text-transform:uppercase!important}
+#risma-view .hero-risma .risma-game-brand-copy h2{display:block!important;margin:4px 0 0!important;color:#fff!important;font-size:clamp(29px,7vw,39px)!important;font-weight:1000!important;letter-spacing:-.06em!important;line-height:1!important;text-shadow:0 3px 18px rgba(0,0,0,.32),0 0 24px rgba(37,195,241,.12)!important}
+#risma-view .hero-risma .risma-game-brand-copy h2::after{content:" ARENA";display:inline-block;margin-left:7px;padding:4px 6px;vertical-align:middle;border:1px solid rgba(96,225,247,.32);border-radius:6px;background:rgba(22,142,183,.16);color:#9cefff;font-size:8px;letter-spacing:.14em;font-weight:950;text-shadow:none}
+#risma-view .hero-risma .risma-game-brand-live{border-color:rgba(70,231,175,.44)!important;background:rgba(12,120,89,.22)!important;color:#aaffdf!important}
+#risma-view .hero-risma .risma-game-brand-side{transform:translateY(2px)}
+#risma-view .hero-risma .risma-game-emblem{position:relative;border:1px solid #ffe0a2!important;background:linear-gradient(145deg,#fff0ba 0%,#d99b36 48%,#70451a 100%)!important;color:#432a0a!important;box-shadow:0 0 0 4px rgba(249,192,84,.08),0 8px 24px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.75)!important}
+#risma-view .hero-risma .risma-game-emblem::after{content:"";position:absolute;inset:-6px;border:1px solid rgba(255,211,122,.22);border-radius:20px;transform:rotate(12deg);pointer-events:none}
+#risma-view .hero-risma #risma-period{color:#d7efff!important}
+#risma-view .hero-risma .risma-summary-stat{background:linear-gradient(145deg,rgba(17,53,83,.96),rgba(7,29,51,.98))!important;border:1px solid rgba(110,202,233,.28)!important;box-shadow:inset 0 1px rgba(255,255,255,.07),0 5px 16px rgba(0,0,0,.12)!important}
+#risma-view .hero-risma .risma-season-track{border-color:rgba(88,201,239,.36)!important;background:linear-gradient(145deg,#07182b,#102f4d)!important}
+#risma-view .hero-risma .risma-season-track-head span{color:#8cecff!important;font-weight:950!important;letter-spacing:.16em!important}
+#risma-view .hero-risma .risma-season-track-head strong{color:#fff!important;font-size:24px!important;text-shadow:0 0 16px rgba(67,214,248,.2)}
+#risma-view .hero-risma .risma-season-track-bar{height:9px!important;border:1px solid rgba(142,222,244,.16)!important;background:#1d3d59!important}
+#risma-view .hero-risma .risma-season-track-bar span{background:linear-gradient(90deg,#19a9df,#66e7ee 70%,#ffd27b)!important;box-shadow:0 0 14px rgba(70,217,240,.42)!important}
+#risma-view .risma-game-board{border:1px solid rgba(91,190,227,.38)!important;background:radial-gradient(ellipse at 100% 0,rgba(0,211,255,.16),transparent 35%),linear-gradient(145deg,#07172b,#0c2947 58%,#103b50)!important;color:#f4fbff!important;box-shadow:0 16px 34px rgba(5,24,44,.16)!important}
+#risma-view .risma-game-board .risma-game-board-head h3{color:#fff!important}
+#risma-view .risma-game-board .risma-game-board-head p{color:#c4d9e8!important}
+#risma-view .risma-game-board .risma-quest-card{border:1px solid rgba(122,200,231,.25)!important;background:linear-gradient(145deg,rgba(26,68,101,.9),rgba(12,40,65,.96))!important;color:#f3faff!important}
+#risma-view .risma-game-board .risma-quest-copy strong{color:#fff!important}
+#risma-view .risma-game-board .risma-quest-copy small{color:#c1d9e9!important}
+#risma-view .risma-game-board .risma-quest-action{color:#9de9fa!important}
+#risma-view .risma-intake-board .risma-intake-card .risma-intake-count{background:#f7fbff!important;color:#12324b!important}
+#risma-view .risma-intake-board .risma-intake-card .risma-intake-state{font-weight:900!important}
+@media(max-width:480px){#risma-view .hero-risma .risma-game-brand-copy h2{font-size:27px!important}#risma-view .hero-risma .risma-game-brand-copy h2::after{font-size:7px;margin-left:4px;padding:3px 4px}#risma-view .hero-risma .risma-game-emblem{width:42px!important;height:42px!important}}

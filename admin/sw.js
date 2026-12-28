@@ -3,7 +3,7 @@
 // PROxyz Admin PWA: cache the public app shell only.
 // API calls, authentication responses, OTP challenges and user data are never cached.
 const CACHE_PREFIX = 'proxyz-admin-shell-';
-const CACHE_VERSION = 'v1.5.58';
+const CACHE_VERSION = 'v1.5.66';
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 const SCOPE_URL = new URL(self.registration.scope);
 const BASE_PATH = SCOPE_URL.pathname.endsWith('/') ? SCOPE_URL.pathname : `${SCOPE_URL.pathname}/`;
@@ -27,14 +27,14 @@ const STATIC_FILES = new Set([
 ]);
 
 const PRECACHE_URLS = [
-  'index.html?v=1.5.58',
-  'install/index.html?v=1.5.58',
-  'admin.css?v=1.5.58',
+  'index.html?v=1.5.66',
+  'install/index.html?v=1.5.66',
+  'admin.css?v=1.5.66',
   'config.js?v=242',
-  'admin.js?v=1.5.58',
-  'offline-store.js?v=1.5.58',
-  'pwa.js?v=1.5.58',
-  'manifest.webmanifest?v=1.5.58',
+  'admin.js?v=1.5.66',
+  'offline-store.js?v=1.5.66',
+  'pwa.js?v=1.5.66',
+  'manifest.webmanifest?v=1.5.66',
   'icons/proxyz-admin.svg',
   'icons/proxyz-admin-180.png',
   'icons/proxyz-admin-192.png',
