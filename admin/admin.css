@@ -1338,7 +1338,7 @@ img,video,canvas,svg{max-width:100%}
 /* END RISMA HERO COUPON INLINE V1.1.3 */
 
 
-/* BEGIN RISMA POIN INLINE + SCORING SETTINGS V1.1.4 */
+/* BEGIN RISMA GAME INLINE + SCORING SETTINGS V1.1.4 */
 .risma-scoring-fieldset{min-width:0}
 .risma-scoring-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .risma-scoring-grid label{min-width:0;gap:5px;font-size:11px;text-align:center}
@@ -1363,7 +1363,7 @@ img,video,canvas,svg{max-width:100%}
   #risma-view .risma-score-line>.score-pill{font-size:8.8px!important;padding:4px 5px!important}
   #risma-view .risma-score-line>.risma-mini-action{font-size:8.8px!important;padding:4px 5px!important}
 }
-/* END RISMA POIN INLINE + SCORING SETTINGS V1.1.4 */
+/* END RISMA GAME INLINE + SCORING SETTINGS V1.1.4 */
 
 
 /* BEGIN RISMA LIGHT BLUE THEME V1.1.5 */
@@ -2842,3 +2842,67 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 
 #risma-view .risma-intake-allow-similar{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid #f0dba8;border-radius:9px;background:#fffbeb;color:#805b17;font-size:10px;font-weight:750}
 #risma-view .risma-intake-allow-similar input{width:15px;height:15px;accent-color:#c58a20}
+
+
+/* RISMA Game Admin V1.5.57 — compact connectivity, season launch and training controls. */
+.offline-workspace-panel{display:block!important;margin:8px 0 12px!important;padding:0!important;border:1px solid #cfe0ef!important;border-radius:14px!important;background:linear-gradient(110deg,#f7fbff,#edf6fc)!important;box-shadow:0 5px 16px rgba(17,54,84,.055)!important;overflow:hidden}
+.offline-workspace-panel.is-offline{border-color:#edcf9f!important;background:linear-gradient(110deg,#fffaf2,#fff2df)!important}
+.offline-workspace-summary{display:flex!important;align-items:center;gap:9px;min-height:42px;padding:9px 12px;list-style:none;cursor:pointer;color:#34536b;font-size:11px}
+.offline-workspace-summary::-webkit-details-marker{display:none}
+.offline-workspace-indicator{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#16a36a;box-shadow:0 0 0 3px rgba(22,163,106,.12)}
+.offline-workspace-panel.is-offline .offline-workspace-indicator{background:#d28b20;box-shadow:0 0 0 3px rgba(210,139,32,.14)}
+.offline-workspace-summary strong{flex:0 0 auto;color:#17649a;font-size:10px;font-weight:900;letter-spacing:.055em}
+.offline-workspace-panel.is-offline .offline-workspace-summary strong{color:#936018}
+.offline-workspace-summary>span:nth-of-type(2){min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#667b8e;font-size:10px}
+.offline-workspace-chevron{flex:0 0 auto;color:#6d879a;font-size:10px;transition:transform .18s ease}
+.offline-workspace-panel[open] .offline-workspace-chevron{transform:rotate(180deg)}
+.offline-workspace-body{display:grid;gap:9px;padding:0 12px 12px;border-top:1px solid rgba(113,145,171,.16)}
+.offline-workspace-detail{padding-top:9px;border:0!important;color:#61788c!important;font-size:10px!important;line-height:1.5}
+.offline-workspace-actions{display:flex!important;gap:8px!important;flex-wrap:wrap!important}
+.offline-workspace-actions button{flex:1;min-height:35px!important;padding:8px 10px!important;border-radius:10px!important;font-size:10px!important}
+.offline-workspace-note{margin:0;color:#8393a1;font-size:9px;line-height:1.45}
+@media(max-width:480px){.offline-workspace-summary{min-height:40px;padding:8px 10px}.offline-workspace-actions{display:grid!important;grid-template-columns:1fr 1fr!important}.offline-workspace-actions button{width:100%!important}}
+
+#risma-view .risma-period-launch{display:grid;gap:12px;margin:13px 0;padding:15px;border:1px solid #b8d9f0;border-radius:19px;background:radial-gradient(circle at 100% 0,rgba(74,190,227,.13),transparent 35%),linear-gradient(145deg,#f7fbff,#eaf5fe);box-shadow:0 9px 23px rgba(23,94,142,.08)}
+#risma-view .risma-period-launch-head{display:flex;align-items:center;gap:11px}
+#risma-view .risma-launch-icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #b8d8ee;border-radius:13px;background:linear-gradient(145deg,#eaf7ff,#d8efff);color:#167fc1;font-size:17px}
+#risma-view .risma-period-launch-head .eyebrow{margin:0 0 3px;color:#2783b7;font-size:9px;font-weight:900;letter-spacing:.14em}
+#risma-view .risma-period-launch-head h3{margin:0;color:#163b59;font-size:16px}
+#risma-view .risma-period-launch-head p:not(.eyebrow){margin:3px 0 0;font-size:10px;line-height:1.45}
+#risma-view .risma-period-launch-fields{display:grid;grid-template-columns:.75fr 1.25fr;gap:9px}
+#risma-view .risma-period-launch-fields label,#risma-view .risma-manager-password-box label{display:grid;gap:5px;color:#526d83;font-size:10px;font-weight:800}
+#risma-view .risma-period-launch-fields input,#risma-view .risma-manager-password-box input{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #cbddea;border-radius:10px;background:#fff;color:#183b56;font-size:12px}
+#risma-view .risma-period-launch-actions{display:flex;gap:8px}
+#risma-view .risma-period-launch-actions button{flex:1;min-height:39px;border-radius:11px;font-size:11px}
+#risma-view .risma-training-arena{margin:13px 0;border:1px solid #315c7c!important;background:radial-gradient(circle at 100% 0,rgba(39,175,216,.2),transparent 36%),linear-gradient(145deg,#0a1b32,#103958 65%,#0f5263)!important;color:#eff8ff;box-shadow:0 12px 28px rgba(7,35,61,.13)}
+#risma-view .risma-training-arena .risma-owner-control-head h3{color:#fff}
+#risma-view .risma-training-arena .risma-owner-control-head .eyebrow{margin:0 0 3px;color:#83d8ef;font-size:9px;font-weight:900;letter-spacing:.14em}
+#risma-view .risma-training-arena .risma-owner-control-head .muted{color:#bed5e6}
+#risma-view .risma-training-arena .risma-pub-icon{background:rgba(59,174,218,.16);border:1px solid rgba(113,209,237,.3);color:#8fe4f3}
+#risma-view .risma-training-arena .risma-simulation-group-row label{color:#c3d8e8}
+#risma-view .risma-training-arena .risma-owner-inline label{color:#c3d8e8}
+#risma-view .risma-training-arena .risma-owner-inline input,#risma-view .risma-training-arena .risma-simulation-group-row select{border-color:#456a86;background:#f7fbff;color:#143551}
+#risma-view .risma-training-arena .risma-simulation-sample{border-color:rgba(130,207,233,.28);background:rgba(229,246,255,.08);color:#cce4f2}
+#risma-view .risma-training-arena .status{color:#d5edf7}
+#risma-view .risma-manager-password-box{border-color:#d3e3f0;background:linear-gradient(145deg,#f9fcff,#eef6fc)}
+#risma-view .risma-manager-password-box .risma-owner-control-head h3{color:#173d5c}
+#risma-view .risma-rank-panel{border:1px solid #244d70;background:radial-gradient(circle at 100% 0,rgba(37,150,200,.12),transparent 38%),linear-gradient(145deg,#10233b,#163e5e);box-shadow:0 14px 30px rgba(10,39,65,.13);color:#f4faff}
+#risma-view .risma-rank-panel .risma-rank-headline .eyebrow{color:#8adcf0}
+#risma-view .risma-rank-panel .risma-rank-headline h2{color:#fff;letter-spacing:-.025em}
+#risma-view .risma-rank-panel .risma-rank-headline .muted{color:#c4d8e8}
+#risma-view .risma-rank-panel .feature-pill{border:1px solid rgba(243,202,115,.35);background:rgba(243,202,115,.12);color:#ffdf9d}
+#risma-view .risma-rank-panel .risma-rank-title span{color:#8bb5d0!important}
+#risma-view .risma-rank-panel .risma-rank-title strong{color:#f5fbff}
+#risma-view .risma-rank-panel .risma-count-pill{background:rgba(212,237,255,.12)!important;color:#e1f3ff!important;border:1px solid rgba(197,225,244,.15)}
+#risma-view .risma-rank-panel .risma-rank-card{border:1px solid rgba(193,223,243,.16);background:rgba(239,248,255,.07);box-shadow:inset 0 1px rgba(255,255,255,.035)}
+#risma-view .risma-rank-panel .risma-rank-info strong{color:#fff}
+#risma-view .risma-rank-panel .risma-rank-info>span{color:#bdd3e3}
+#risma-view .risma-rank-panel .risma-rank-number{background:rgba(208,232,247,.12);border:1px solid rgba(190,224,245,.18);color:#e8f5ff}
+#risma-view .risma-rank-panel .risma-rank-number.rank-award-1{background:linear-gradient(145deg,#f9df95,#b98024);border-color:#ffe6a6;color:#4a3210}
+#risma-view .risma-rank-panel .risma-rank-number.rank-award-2{background:linear-gradient(145deg,#e6edf3,#93aabd);border-color:#f4fbff;color:#263b4d}
+#risma-view .risma-rank-panel .risma-rank-number.rank-award-3{background:linear-gradient(145deg,#e8b38b,#a65d35);border-color:#f5c6a0;color:#4c2616}
+#risma-view .risma-rank-panel .risma-rank-points{background:rgba(245,197,91,.14);color:#ffe1a1;border:1px solid rgba(245,197,91,.18)}
+#risma-view .risma-rank-panel .risma-rank-section+.risma-rank-section{border-color:rgba(196,223,241,.16)}
+#risma-view .risma-rank-panel .risma-rank-section+.risma-rank-section::before{background:#163e5e;color:#8bdcf0}
+#risma-view .risma-rank-panel .empty-state{background:rgba(231,244,255,.07);color:#c3d7e6;border-color:rgba(194,220,239,.16)}
+@media(max-width:480px){#risma-view .risma-period-launch-fields{grid-template-columns:1fr}#risma-view .risma-period-launch{padding:12px}#risma-view .risma-period-launch-actions{flex-direction:column}#risma-view .risma-training-arena{padding:13px!important}}

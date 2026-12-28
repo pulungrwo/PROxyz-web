@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.56";
+  const ADMIN_BUILD = "1.5.57";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -647,10 +647,6 @@
     const button = $("offline-prepare-button");
     if (panel) panel.classList.toggle("is-offline", Boolean(enabled));
     if (button) button.disabled = Boolean(enabled) || !navigator.onLine;
-    if (enabled) {
-      const status = $("offline-workspace-status");
-      if (status) status.textContent = "Mode baca offline aktif. Data berasal dari snapshot lokal terakhir; seluruh perubahan server, pengiriman WhatsApp, dan pembuatan PDF memerlukan internet.";
-    }
     renderOfflineWorkspaceStatus().catch(() => {});
   }
 
@@ -661,27 +657,36 @@
 
   async function renderOfflineWorkspaceStatus() {
     const status = $("offline-workspace-status");
+    const label = $("offline-workspace-label");
     const detail = $("offline-workspace-detail");
+    const panel = $("offline-workspace-panel");
     const userId = String(me?.userId || "");
-    if (!status || !detail || !userId || !window.PROXYZOfflineStore) return;
+    if (!status || !detail || !label || !panel || !userId || !window.PROXYZOfflineStore) return;
     const snapshots = await window.PROXYZOfflineStore.listSnapshots(userId).catch(() => []);
     const kasCount = snapshots.filter(row => row.path.startsWith("/api/kas/")).length;
     const rismaCount = snapshots.filter(row => row.path.startsWith("/api/risma")).length;
     const stamps = snapshots.map(row => Date.parse(row.savedAt || "")).filter(Number.isFinite);
     const latest = stamps.length ? new Date(Math.max(...stamps)).toLocaleString("id-ID") : "belum tersedia";
+    const offline = offlineWorkspaceMode || !navigator.onLine;
+    panel.classList.toggle("is-offline", offline);
+    label.textContent = offline ? (offlineWorkspaceMode ? "OFFLINE · BACA DATA" : "OFFLINE") : "ONLINE";
     if (offlineWorkspaceMode) {
-      status.textContent = `Mode baca offline · profil terakhir ${offlineFormatStamp(offlineProfileSavedAt)}.`;
+      status.textContent = `Snapshot terakhir ${offlineFormatStamp(offlineProfileSavedAt)}.`;
+      detail.textContent = `Mode baca aktif · ${kasCount} snapshot Kas · ${rismaCount} snapshot RISMA. Data berasal dari salinan lokal terakhir, bukan data server langsung.`;
     } else if (!navigator.onLine) {
-      status.textContent = `Internet terputus · ${kasCount} snapshot Kas dan ${rismaCount} snapshot RISMA tersedia di perangkat.`;
+      status.textContent = `${kasCount + rismaCount} bagian data tersedia di perangkat.`;
+      detail.textContent = `Koneksi internet terputus. Tersedia ${kasCount} snapshot Kas dan ${rismaCount} snapshot RISMA · terakhir diperbarui ${latest}. Perubahan belum dapat disimpan.`;
     } else {
-      status.textContent = `${kasCount} snapshot Kas · ${rismaCount} snapshot RISMA · data terakhir ${latest}.`;
+      status.textContent = snapshots.length ? `${kasCount} Kas · ${rismaCount} RISMA tersimpan offline.` : "Terhubung · data offline belum disiapkan.";
+      detail.textContent = snapshots.length
+        ? `Data cadangan tersimpan per akun: ${snapshots.length} bagian · terakhir ${latest}. Snapshot dapat tidak lagi mutakhir; perbarui sebelum mengambil keputusan.`
+        : "Belum ada cadangan data. Tekan Siapkan / perbarui data ketika koneksi internet stabil.";
     }
-    detail.hidden = !snapshots.length;
-    detail.textContent = snapshots.length ? `Data tersimpan per pengguna: ${snapshots.length} bagian · terbaru ${latest}. Cache dapat berisi data yang tidak lagi mutakhir; sinkronkan ulang sebelum membuat keputusan atau mengirim laporan.` : "Belum ada data Kas/RISMA yang disiapkan. Tekan Siapkan data saat online.";
+    detail.hidden = false;
     const prepareButton = $("offline-prepare-button");
     if (prepareButton) prepareButton.disabled = offlineWorkspaceMode || !navigator.onLine;
     const clearButton = $("offline-clear-button");
-    if (clearButton) clearButton.disabled = false;
+    if (clearButton) clearButton.disabled = !snapshots.length;
   }
 
   async function prepareOfflineWorkspace() {
@@ -2778,20 +2783,23 @@
   function renderRismaSimulationControls() {
     const select = $("risma-simulation-group");
     if (!select || !rismaDetail) return;
+    const owner = rismaDetail.role === "owner";
     const saved = rismaDetail.simulationGroupId || "";
-    fillRismaGroupSelect(select, saved, rismaGroupOptions({ simulation:true }), "Pilih grup khusus latihan…");
+    fillRismaGroupSelect(select, saved, rismaGroupOptions({ simulation:true }), "Grup latihan belum dipilih Owner");
     const active = Boolean(rismaDetail.activePeriod?.isSimulation);
-    select.disabled = active;
-    $("risma-simulation-group-save").disabled = active || !select.value;
-    $("risma-simulation-start").disabled = active || !select.value;
+    select.disabled = active || !owner;
+    const saveGroup = $("risma-simulation-group-save");
+    if (saveGroup) { saveGroup.hidden = !owner; saveGroup.disabled = active || !select.value; }
+    $("risma-simulation-start").disabled = active || !saved;
     $("risma-simulation-seed").disabled = !active;
     $("risma-simulation-reset").disabled = !active;
-    $("risma-simulation-end").disabled = !active;
+    $("risma-simulation-end").disabled = !active || !owner;
+    $("risma-simulation-end").hidden = !owner;
     const note = $("risma-owner-simulation-note");
     if (note) note.textContent = active
-      ? "Latihan aktif. Semua perintah dan publikasi diarahkan hanya ke grup latihan. Grup produksi sedang diblokir."
-      : saved ? "Grup latihan sudah dipilih. Mulai latihan untuk menyiapkan peserta dan mengirim SOP ke grup tersebut."
-        : "Pilih satu grup WhatsApp yang khusus untuk latihan. Jangan gunakan grup RISMA produksi.";
+      ? `Latihan aktif. Semua perintah dan publikasi hanya menuju grup latihan. Admin boleh mengulang latihan; grup produksi tetap diblokir.`
+      : saved ? (owner ? "Grup latihan terpilih. Mulai atau ulangi latihan; SOP akan dikirim hanya ke grup ini." : "Grup latihan sudah disiapkan Owner. Anda dapat mulai, mengulang, atau mengakhiri latihan dari sini.")
+        : (owner ? "Pilih satu grup WhatsApp khusus latihan terlebih dahulu. Jangan gunakan grup RISMA produksi." : "Owner perlu memilih grup latihan terlebih dahulu sebelum Admin dapat memulai simulasi.");
   }
 
   function renderRismaIntakeBoard() {
@@ -2881,13 +2889,17 @@
     renderRismaCouponSummaryCards();
     $("risma-total-points").textContent = `${number.format(rismaDetail.summary?.totalPoints || 0)} poin`;
 
-    // Pengaturan periode dipindah ke tab Pengaturan agar hero tetap bersih.
+    // Pengaturan season ditampilkan langsung di Beranda; Owner mengatur sandi, Admin dapat mengaktifkan.
     $("risma-period-new").hidden = true;
     $("risma-period-close").hidden = true;
     $("risma-manager-add").hidden = !owner;
     $("risma-log-tab").hidden = !owner;
-    $("risma-owner-period-box").hidden = !owner;
-    $("risma-owner-simulation-box").hidden = !owner;
+    $("risma-owner-period-box").hidden = simulation;
+    $("risma-period-launch-fields").hidden = Boolean(period);
+    $("risma-owner-period-create").hidden = Boolean(period);
+    $("risma-owner-period-close").hidden = !owner || !period || simulation;
+    $("risma-owner-simulation-box").hidden = false;
+    $("risma-manager-password-box").hidden = !owner;
     $("risma-signature-box").hidden = !owner;
     $("risma-period-history-box").hidden = !owner;
     $("risma-coupon-add").disabled = !period;
@@ -2907,20 +2919,24 @@
     for (const id of ["risma-publish-announce-send","risma-publish-invite-send"]) setDisabled(id, groupBlocked);
     for (const id of ["risma-publish-announce-preview","risma-publish-announce-pdf","risma-publish-invite-pdf"]) setDisabled(id, !period);
 
+    $("risma-owner-period-year").value = String(period?.hijriYear || 1448);
+    $("risma-owner-period-create").disabled = Boolean(period) || !rismaDetail.managerPasswordConfigured;
+    $("risma-owner-period-close").disabled = !period || simulation || !owner;
+    $("risma-period-manager-password").required = true;
+    $("risma-manager-password-note").textContent = rismaDetail.managerPasswordConfigured
+      ? "Sandi Operasional sudah aktif. Admin dapat menggunakannya untuk membuka periode dari Beranda. Ganti sandi dengan mengisi sandi baru."
+      : "Belum ada sandi operasional. Buat sandi 6–64 karakter agar Admin dapat membuka periode dari Beranda. Sandi ini terpisah dari Sandi Khatam.";
+    $("risma-manager-password-status").textContent = rismaDetail.managerPasswordConfigured ? "Sandi operasional sudah diatur." : "Sandi belum diatur.";
+    $("risma-owner-period-note").textContent = period
+      ? `Season RISMA Game Ramadan ${period.hijriYear} H sedang aktif${owner ? ". Owner dapat menutup periode dari sini." : "."}`
+      : "Aktifkan season agar seluruh fitur RISMA Game terbuka.";
     if (owner) {
-      $("risma-owner-period-year").value = period && !simulation ? String(period.hijriYear || "") : String((rismaDetail.periods || []).find(x => !x.isSimulation && x.status === "active")?.hijriYear || "");
-      $("risma-owner-simulation-year").value = simulation ? String(period.hijriYear || "") : String(period?.hijriYear || "");
-      $("risma-owner-period-note").textContent = simulation
-        ? `Simulasi Ramadan ${period.hijriYear} H sedang aktif. Akhiri simulasi untuk kembali ke data asli.`
-        : period ? `Periode aktif: Ramadan ${period.hijriYear} H.` : "Belum ada periode Ramadan aktif.";
-      $("risma-owner-period-create").disabled = Boolean(period);
-      $("risma-owner-period-close").disabled = !period || simulation;
-      $("risma-owner-simulation-note").textContent = simulation
-        ? `Latihan Ramadan ${period.hijriYear} H aktif. Hanya grup latihan yang menerima perintah dan publikasi.`
-        : "Pilih satu grup khusus latihan. Grup produksi tidak akan menerima pesan simulasi.";
+      $("risma-owner-simulation-year").value = simulation ? String(period.hijriYear || "") : String(period?.hijriYear || 1448);
       $("risma-signature-chair").value = rismaDetail.signatures?.chair?.name || "";
       $("risma-signature-advisor").value = rismaDetail.signatures?.advisor?.name || "";
       renderRismaPeriodHistory();
+    } else {
+      $("risma-owner-simulation-year").value = simulation ? String(period.hijriYear || "") : "1448";
     }
     updateRismaCouponPrintSummary();
 
@@ -3301,7 +3317,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     full.replaceChildren();
     const rows=rismaDetail?.scores || [];
     const masterLocked = rismaDetail?.role !== "owner" && (rismaDetail?.weeks || []).some(row=>Number(row.week)>=2);
-    if(!rows.length){ full.appendChild(emptyBox("Belum ada peserta RISMA Poin.")); return; }
+    if(!rows.length){ full.appendChild(emptyBox("Belum ada peserta RISMA Game.")); return; }
     rows.forEach((row,index)=>{
       const card=document.createElement("article"); card.className=`item-card risma-score-card compact${row.disqualified?" disqualified":""}`;
       const line=document.createElement("div"); line.className="risma-score-line";
@@ -3580,7 +3596,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     setStatus($("risma-participant-status"));
     $("risma-participant-dialog").showModal();
   }
-  async function deleteRismaParticipant(row){ if(!confirm(`Hapus ${row.name} dari peserta RISMA Poin? Data poin peserta ini ikut dibersihkan.`))return; await api(`/api/risma/participant/${encodeURIComponent(row.id)}`,{method:"DELETE",body:"{}"}); await loadRisma(); }
+  async function deleteRismaParticipant(row){ if(!confirm(`Hapus ${row.name} dari peserta RISMA Game? Data poin peserta ini ikut dibersihkan.`))return; await api(`/api/risma/participant/${encodeURIComponent(row.id)}`,{method:"DELETE",body:"{}"}); await loadRisma(); }
 
   function activeCouponGroup(){ return (rismaDetail?.couponTypes||[]).find(row=>row.type===rismaCouponType) || null; }
   function renderRismaCoupons(){
@@ -3707,7 +3723,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
 
   function openRismaWeekPublishPrompt(week){
     rismaPendingPublishWeek=Number(week)||0;
-    $("risma-week-publish-message").textContent=`Edit Minggu ${rismaPendingPublishWeek} sudah disimpan. Kirim update RISMA Poin terbaru ke grup?`;
+    $("risma-week-publish-message").textContent=`Edit Minggu ${rismaPendingPublishWeek} sudah disimpan. Kirim update RISMA Game terbaru ke grup?`;
     setStatus($("risma-week-publish-status"));
     $("risma-week-publish-send").disabled=false;
     if(rismaDetail?.activePeriod?.isSimulation) setStatus($("risma-week-publish-status"),"Mode simulasi aktif: bot tetap akan mengirim ke grup untuk pengujian.","success");
@@ -3716,11 +3732,11 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
 
   async function sendRismaWeekUpdateToGroup(){
     const week=rismaPendingPublishWeek;
-    setStatus($("risma-week-publish-status"),"Mengirim update RISMA Poin…");
+    setStatus($("risma-week-publish-status"),"Mengirim update RISMA Game…");
     $("risma-week-publish-send").disabled=true;
     try{
       const data=await api("/api/risma/publication/send",{method:"POST",body:JSON.stringify({kind:"rank",data:{}})});
-      setStatus($("risma-week-publish-status"),data.message||"Update RISMA Poin berhasil dikirim.","success");
+      setStatus($("risma-week-publish-status"),data.message||"Update RISMA Game berhasil dikirim.","success");
       setStatus($("risma-publish-status"),data.message||`Update Minggu ${week} berhasil dikirim.`,"success");
       setTimeout(()=>{if($("risma-week-publish-dialog").open) $("risma-week-publish-dialog").close();},650);
     }catch(error){
@@ -3787,11 +3803,29 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
 
   async function rismaOwnerCreatePeriod(){
     const year = Number($("risma-owner-period-year").value);
-    if(!Number.isInteger(year) || year < 1400 || year > 1600){setStatus($("risma-owner-period-status"),"Tahun Hijriah harus 1400-1600.","error");return;}
-    if(!confirm(`Aktifkan periode Ramadan ${year} H?`))return;
-    setStatus($("risma-owner-period-status"),"Membuat periode…");
-    try{const data=await api("/api/risma/period",{method:"POST",body:JSON.stringify({hijriYear:year})});rismaDetail=data.risma;renderRisma();setStatus($("risma-owner-period-status"),`Ramadan ${year} H aktif.`,"success");}
-    catch(error){setStatus($("risma-owner-period-status"),error.message,"error");}
+    const password = String($("risma-period-manager-password").value || "");
+    if(!Number.isInteger(year) || year < 1400 || year > 1600){setStatus($("risma-owner-period-status"),"Tahun Hijriah harus 1400–1600.","error");return;}
+    if(password.length < 6){setStatus($("risma-owner-period-status"),"Masukkan Sandi Operasional RISMA (minimal 6 karakter).","error");return;}
+    if(!confirm(`Aktifkan season RISMA Game Ramadan ${year} H?`))return;
+    setStatus($("risma-owner-period-status"),"Memverifikasi sandi dan membuat season…");
+    try{
+      const data=await api("/api/risma/period",{method:"POST",body:JSON.stringify({hijriYear:year,password})});
+      $("risma-period-manager-password").value="";
+      rismaDetail=data.risma;renderRisma();setStatus($("risma-owner-period-status"),`Season RISMA Game Ramadan ${year} H aktif.`,`success`);
+    } catch(error){ $("risma-period-manager-password").value=""; setStatus($("risma-owner-period-status"),error.message,"error"); }
+  }
+
+  async function saveRismaManagerPassword(){
+    const input=$("risma-manager-password-input");
+    const password=String(input?.value || "");
+    if(password.length<6 || password.length>64){setStatus($("risma-manager-password-status"),"Sandi harus 6–64 karakter.","error");return;}
+    if(!confirm("Simpan Sandi Operasional RISMA baru? Sandi lama akan diganti."))return;
+    setStatus($("risma-manager-password-status"),"Menyimpan sandi…");
+    try{
+      const data=await api("/api/risma/manager-password",{method:"PUT",body:JSON.stringify({password})});
+      input.value="";rismaDetail=data.risma;renderRisma();
+      setStatus($("risma-manager-password-status"),"Sandi Operasional RISMA berhasil disimpan.","success");
+    }catch(error){setStatus($("risma-manager-password-status"),error.message,"error");}
   }
 
   async function rismaOwnerClosePeriod(){
@@ -3812,13 +3846,13 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     if(action==="end" && !confirm("Selesaikan simulasi dan kembali ke data asli?"))return;
     setStatus($("risma-owner-simulation-status"),labels[action]||"Memproses…");
     try{
-      const selectedGroup = $("risma-simulation-group")?.value || rismaDetail?.simulationGroupId || "";
-      if (action === "start" && !selectedGroup) { setStatus($("risma-owner-simulation-status"), "Pilih dan simpan grup latihan terlebih dahulu.", "error"); return; }
-      const body=["start","seed"].includes(action)?JSON.stringify({hijriYear:year,groupId:selectedGroup}):"{}";
+      const selectedGroup = rismaDetail?.simulationGroupId || "";
+      if (action === "start" && !selectedGroup) { setStatus($("risma-owner-simulation-status"), "Owner perlu memilih grup latihan terlebih dahulu.", "error"); return; }
+      const body=action === "start" ? JSON.stringify({hijriYear:year}) : "{}";
       const data=await api(`/api/risma/simulation/${endpoint}`,{method:"POST",body});
       rismaDetail=data.risma;
       renderRisma();
-      const message=action==="start"?`Latihan Ramadan ${year} H aktif. ${data.delivery?.message || ""}`:action==="seed"?"Daftar peserta contoh sudah disiapkan ulang; poin dan presensi tetap kosong.":action==="reset"?"Data latihan sudah dikosongkan.":"Latihan selesai. Kembali ke periode asli.";
+      const message=action==="start"?`Latihan Ramadan ${year} H aktif. ${data.delivery?.message || ""}`:action==="seed"?"Roster contoh sudah dicek; data latihan yang sudah ada tetap dipertahankan.":action==="reset"?`Data latihan diulang. ${data.delivery?.message || "SOP dapat dibuka kembali di grup latihan."}`:"Latihan selesai. Kembali ke periode asli.";
       setStatus($("risma-owner-simulation-status"),message, action==="start" && data.delivery?.sent===false ? "warning" : "success");
     }catch(error){setStatus($("risma-owner-simulation-status"),error.message,"error");}
   }
@@ -3843,7 +3877,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     const groupId = String($(`risma-intake-group-${type}`)?.value || list.groupId || "").trim();
     const open = !list.open;
     if (open && !groupId) { setStatus($(`risma-intake-message-${type}`), "Pilih grup pendaftaran terlebih dahulu.", "error"); return; }
-    const label = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "Peserta RISMA Poin";
+    const label = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "Peserta RISMA Game";
     if (open && !confirm(`Buka pendaftaran ${label} di grup yang dipilih? Bot akan mengirim petunjuk pendaftaran ke grup.`)) return;
     setStatus($(`risma-intake-message-${type}`), open ? "Membuka pendaftaran…" : "Menutup pendaftaran…");
     try {
@@ -3864,7 +3898,7 @@ ${wholeNumber.format(pendingCount)} kupon • ${wholeNumber.format(pendingRecipi
     if (!ids.length) { setStatus($(`risma-intake-message-${type}`), "Pilih minimal satu pendaftar untuk diimpor.", "error"); return; }
     const allocations = ids.map(id => ({ id, count:Number([...host.querySelectorAll("[data-intake-count]")].find(input => input.dataset.intakeCount === id)?.value || 1) }));
     const allowSimilar = Boolean(host?.querySelector(`[data-intake-allow-similar="${type}"]`)?.checked);
-    const kindLabel = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "peserta RISMA Poin";
+    const kindLabel = type === "ngaji" ? "Kupon Ngaji" : type === "jumat" ? "Kupon Jumat" : "peserta RISMA Game";
     if (!confirm(`Impor ${ids.length} pendaftar terpilih ke ${kindLabel}? Data akan menjadi bagian dari periode aktif${allowSimilar ? ". Nama yang mirip akan tetap diimpor setelah Anda menyetujui pemeriksaannya." : ""}.`)) return;
     setStatus($(`risma-intake-message-${type}`), "Memeriksa dan mengimpor pendaftar…");
     try {
@@ -6689,6 +6723,7 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-publication-copy").addEventListener("click",async()=>{const text=$("risma-publication-preview-text").value.trim(); if(!text){setStatus($("risma-publication-preview-status"),"Belum ada teks untuk disalin.","error"); return;} try{await navigator.clipboard.writeText(text); setStatus($("risma-publication-preview-status"),"Teks publikasi berhasil disalin.","success");}catch(error){setStatus($("risma-publication-preview-status"),"Gagal menyalin teks.","error");}});
   $("risma-publication-clear").addEventListener("click",()=>{showRismaPublicationPreview("Pratinjau publikasi","",""); $("risma-publication-preview-box").hidden=true; setStatus($("risma-publication-preview-status"));});
   $("risma-owner-period-create").addEventListener("click",rismaOwnerCreatePeriod);
+  $("risma-manager-password-save")?.addEventListener("click",saveRismaManagerPassword);
   $("risma-owner-period-close").addEventListener("click",rismaOwnerClosePeriod);
   $("risma-simulation-start").addEventListener("click",()=>rismaSimulationAction("start"));
   $("risma-simulation-seed").addEventListener("click",()=>rismaSimulationAction("seed"));
@@ -6698,8 +6733,8 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-simulation-group")?.addEventListener("change",()=>{
     const active = Boolean(rismaDetail?.activePeriod?.isSimulation);
     const selected = Boolean($("risma-simulation-group")?.value);
-    $("risma-simulation-group-save").disabled = active || !selected;
-    $("risma-simulation-start").disabled = active || !selected;
+    if ($("risma-simulation-group-save")) $("risma-simulation-group-save").disabled = active || !selected || rismaDetail?.role !== "owner";
+    $("risma-simulation-start").disabled = active || !rismaDetail?.simulationGroupId;
   });
   $("risma-dashboard-quests")?.addEventListener("click",event=>{
     const button = event.target.closest("[data-risma-quick-tab]");
@@ -6763,7 +6798,7 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
     const latest=weeks.reduce((m,row)=>Math.max(m,Number(row.week)||0),0);
     const next=latest+1;
     if(!rismaDetail?.activePeriod){alert("Belum ada periode RISMA aktif.");return;}
-    if(next>4){alert("Semua minggu RISMA Poin sudah diinput.");return;}
+    if(next>4){alert("Semua minggu RISMA Game sudah diinput.");return;}
     switchRismaTab("poin"); openRismaWeek(next);
   });
 

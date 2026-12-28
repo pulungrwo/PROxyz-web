@@ -11,14 +11,14 @@
   <link rel="icon" type="image/svg+xml" href="./icons/proxyz-admin.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/proxyz-admin-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/proxyz-admin-180.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.5.56">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.5.57">
   <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=1.5.56">
+  <link rel="stylesheet" href="./admin.css?v=1.5.57">
 </head>
 <body>
   <div id="pwa-offline-banner" class="pwa-status-banner pwa-offline-banner" role="status" aria-live="polite" hidden>
@@ -97,7 +97,6 @@
           <span class="admin-footer-mark" aria-hidden="true">©</span>
           <span class="admin-footer-text"><span class="admin-footer-name">Pulung Riswanto</span><span class="admin-footer-gen">gen</span><strong class="admin-footer-xyz">xyz</strong></span>
         </div>
-        <a class="admin-install-hub-link" href="./install/">Pusat instalasi PWA</a>
       </footer>
     </section>
 
@@ -135,19 +134,22 @@
           <button id="tab-users" class="app-tab" type="button" data-view="users" aria-label="Pengguna" title="Pengguna" hidden><i class="fa-solid fa-users-gear"></i><span class="app-tab-label">Pengguna</span></button>
         </div>
       </nav>
-      <section id="offline-workspace-panel" class="offline-workspace-panel" aria-live="polite">
-        <div class="offline-workspace-head">
-          <div class="offline-workspace-copy">
-            <strong><i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> Kesiapan data offline</strong>
-            <span id="offline-workspace-status">Siapkan salinan data Kas dan RISMA saat perangkat terhubung internet.</span>
-          </div>
+      <details id="offline-workspace-panel" class="offline-workspace-panel" aria-live="polite">
+        <summary class="offline-workspace-summary">
+          <span class="offline-workspace-indicator" aria-hidden="true"></span>
+          <strong id="offline-workspace-label">Online</strong>
+          <span id="offline-workspace-status">Status koneksi dan data cadangan</span>
+          <i class="fa-solid fa-chevron-down offline-workspace-chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="offline-workspace-body">
+          <div id="offline-workspace-detail" class="offline-workspace-detail">Data cadangan disimpan hanya pada perangkat dan akun Admin ini.</div>
           <div class="offline-workspace-actions">
-            <button id="offline-prepare-button" type="button" class="offline-prepare-button">Siapkan data</button>
+            <button id="offline-prepare-button" type="button" class="offline-prepare-button">Siapkan / perbarui data</button>
             <button id="offline-clear-button" type="button" class="offline-clear-button" disabled>Hapus data offline</button>
           </div>
+          <p class="offline-workspace-note">Saat offline, Admin hanya dapat membaca snapshot terakhir. Perubahan, pengiriman WhatsApp, dan PDF tetap memerlukan internet.</p>
         </div>
-        <div id="offline-workspace-detail" class="offline-workspace-detail" hidden></div>
-      </section>
+      </details>
 
       <section id="kas-view" class="app-section" hidden>
         <section class="panel compact-panel">
@@ -568,8 +570,8 @@
           <section class="hero hero-risma risma-hero-compact">
             <div class="hero-head">
               <div>
-                <p class="eyebrow light">Program Ramadan</p>
-                <h2 id="risma-name">RISMA</h2>
+                <p class="eyebrow light">RISMA GAME · SEASON</p>
+                <h2 id="risma-name">RISMA AL-HUDA</h2>
                 <p id="risma-period" class="hero-sub">Belum ada periode aktif</p>
               </div>
               <span id="risma-role" class="role-pill">—</span>
@@ -590,7 +592,7 @@
               <button id="risma-refresh" class="hero-tool" type="button"><i class="fa-solid fa-rotate"></i> Muat ulang</button>
             </div>
             <div class="risma-season-track">
-              <div class="risma-season-track-head"><span>SEASON PROGRESS</span><strong id="risma-season-percent">0%</strong></div>
+              <div class="risma-season-track-head"><span><i class="fa-solid fa-bolt"></i> SEASON XP PROGRESS</span><strong id="risma-season-percent">0%</strong></div>
               <div class="risma-season-track-bar"><span id="risma-season-progress-bar"></span></div>
               <p id="risma-season-caption">Program belum dimulai</p>
             </div>
@@ -598,6 +600,25 @@
           <section id="risma-game-board" class="risma-game-board" aria-label="Misi dan pintasan RISMA">
             <div class="risma-game-board-head"><div><p class="eyebrow">MISSION CONTROL</p><h3>Aktivitas pengelola</h3><p>Langkah berikutnya yang perlu diselesaikan.</p></div><span id="risma-mission-count" class="risma-mission-count">0/3</span></div>
             <div id="risma-dashboard-quests" class="risma-dashboard-quests"></div>
+          </section>
+
+          <section id="risma-owner-period-box" class="risma-period-launch" hidden>
+            <div class="risma-period-launch-head"><span class="risma-launch-icon"><i class="fa-solid fa-flag-checkered"></i></span><div><p class="eyebrow">START NEW SEASON</p><h3>Mulai program Ramadan</h3><p id="risma-owner-period-note" class="muted small">Aktifkan periode untuk membuka seluruh aktivitas RISMA Game.</p></div></div>
+            <div class="risma-period-launch-fields">
+              <label>Tahun Hijriah<input id="risma-owner-period-year" type="number" min="1400" max="1600" placeholder="1448"></label>
+              <label>Sandi Pengelola RISMA<input id="risma-period-manager-password" type="password" minlength="6" maxlength="64" autocomplete="current-password" placeholder="Masukkan sandi operasional"></label>
+            </div>
+            <div class="risma-period-launch-actions"><button id="risma-owner-period-create" class="primary" type="button"><i class="fa-solid fa-play"></i> Aktifkan season</button><button id="risma-owner-period-close" class="danger-soft" type="button" hidden><i class="fa-solid fa-calendar-xmark"></i> Tutup periode</button></div>
+            <p id="risma-owner-period-status" class="status"></p>
+          </section>
+
+          <section id="risma-owner-simulation-box" class="risma-owner-control simulation risma-training-arena">
+            <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-solid fa-gamepad"></i></span><div><p class="eyebrow">TRAINING ARENA</p><h3>Ruang latihan game</h3><p id="risma-owner-simulation-note" class="muted small">Admin dapat memulai atau mengulang latihan. Grup latihan harus dipilih Owner terlebih dahulu.</p></div></div>
+            <div class="risma-simulation-group-row"><label>Grup WhatsApp latihan<select id="risma-simulation-group"><option value="">Memuat daftar grup…</option></select></label><button id="risma-simulation-group-save" class="ghost" type="button"><i class="fa-solid fa-floppy-disk"></i> Simpan grup</button></div>
+            <div class="risma-owner-inline"><label>Tahun simulasi<input id="risma-owner-simulation-year" type="number" min="1400" max="1600" placeholder="1448"></label><button id="risma-simulation-start" class="primary" type="button"><i class="fa-solid fa-play"></i> Mulai latihan</button><button id="risma-simulation-seed" class="ghost" type="button"><i class="fa-solid fa-users"></i> Siapkan peserta</button></div>
+            <div class="risma-simulation-sample">Roster latihan · Nada, Kayra, Alisa, Irma, Nadia, Putri, Mesa, Aulia, Zaky, Rehan, Dika, Tio, Sogi, Repai, Zola, Putra, Arka, Raka.</div>
+            <div class="actions two"><button id="risma-simulation-reset" class="ghost" type="button"><i class="fa-solid fa-rotate-left"></i> Ulangi dari awal</button><button id="risma-simulation-end" class="danger-soft" type="button"><i class="fa-solid fa-circle-stop"></i> Akhiri latihan</button></div>
+            <p id="risma-owner-simulation-status" class="status"></p>
           </section>
 
           <nav class="subtabs risma-subtabs" aria-label="Fitur RISMA">
@@ -613,24 +634,24 @@
 
           <section id="risma-rank-panel" class="risma-panel panel risma-rank-panel">
             <div class="section-head risma-section-head">
-              <div class="risma-rank-headline"><p class="eyebrow"><i class="fa-solid fa-ranking-star"></i> Rank terbaru</p><h2>RISMA POIN</h2><p class="muted small">Lihat urutan peserta dan tim dari poin terbaru.</p></div>
+              <div class="risma-rank-headline"><p class="eyebrow"><i class="fa-solid fa-ranking-star"></i> LEADERBOARD</p><h2>RISMA GAME</h2><p class="muted small">Peringkat pemain dan squad berdasarkan XP terkumpul.</p></div>
               <span id="risma-total-points" class="feature-pill">0 poin</span>
             </div>
 
             <section class="risma-rank-section">
-              <div class="risma-rank-title"><div><span>Rank solo</span><strong>Semua peserta</strong></div><span id="risma-rank-participant-count" class="risma-count-pill">0</span></div>
+              <div class="risma-rank-title"><div><span>PLAYER RANK</span><strong>Leaderboard individu</strong></div><span id="risma-rank-participant-count" class="risma-count-pill">0</span></div>
               <div id="risma-rank-participants" class="risma-rank-list"></div>
             </section>
 
             <section class="risma-rank-section risma-rank-team-section">
-              <div class="risma-rank-title"><div><span>Rank tim</span><strong>Semua tim</strong></div><span id="risma-rank-team-count" class="risma-count-pill">0</span></div>
+              <div class="risma-rank-title"><div><span>SQUAD RANK</span><strong>Leaderboard tim</strong></div><span id="risma-rank-team-count" class="risma-count-pill">0</span></div>
               <div id="risma-rank-teams" class="risma-rank-list"></div>
             </section>
           </section>
 
           <section id="risma-poin-panel" class="risma-panel panel" hidden>
             <div class="section-head risma-section-head">
-              <div><p class="eyebrow"><i class="fa-solid fa-star"></i> RISMA Poin</p><h2>Input Poin Mingguan</h2><p class="muted small">Minggu harus diinput berurutan. Minggu berikutnya baru terbuka setelah minggu sebelumnya tersimpan.</p></div><button id="risma-poin-next" class="primary compact" type="button"><i class="fa-solid fa-plus"></i> Input minggu berikutnya</button>
+              <div><p class="eyebrow"><i class="fa-solid fa-star"></i> RISMA Game</p><h2>Input Poin Mingguan</h2><p class="muted small">Minggu harus diinput berurutan. Minggu berikutnya baru terbuka setelah minggu sebelumnya tersimpan.</p></div><button id="risma-poin-next" class="primary compact" type="button"><i class="fa-solid fa-plus"></i> Input minggu berikutnya</button>
             </div>
             <div id="risma-week-grid" class="week-grid risma-week-grid"></div>
             <div class="risma-info-strip">Minggu 1: masukkan nama peserta. Minggu berikutnya: pilih nama yang sudah ada atau tambahkan peserta baru.</div>
@@ -722,7 +743,7 @@
               <article class="risma-pub-item static">
                 <div class="risma-pub-static-head">
                   <span class="risma-pub-icon"><i class="fa-solid fa-moon"></i></span>
-                  <span><strong>RISMA Poin</strong><small>Kirim aturan RISMA Poin, pembagian tim, berhalangan peserta perempuan, diskualifikasi, dan Kupon THR.</small></span>
+                  <span><strong>RISMA Game</strong><small>Kirim aturan RISMA Game, pembagian tim, berhalangan peserta perempuan, diskualifikasi, dan Kupon THR.</small></span>
                 </div>
                 <div class="risma-pub-actions">
                   <button id="risma-publish-rules-send" class="primary" type="button"><i class="fa-brands fa-whatsapp"></i> Kirim grup</button>
@@ -767,7 +788,7 @@
             <details class="risma-pub-item risma-pub-utility">
               <summary>
                 <span class="risma-pub-icon"><i class="fa-solid fa-calendar-check"></i></span>
-                <span><strong>Kartu Daftar Hadir Tarawih</strong><small>Cetak kartu RISMA Poin hitam-putih, 2 kartu per lembar A4 untuk stempel harian.</small></span>
+                <span><strong>Kartu Daftar Hadir Tarawih</strong><small>Cetak kartu RISMA Game hitam-putih, 2 kartu per lembar A4 untuk stempel harian.</small></span>
                 <i class="fa-solid fa-chevron-down risma-pub-chevron"></i>
               </summary>
               <div class="risma-pub-body">
@@ -809,28 +830,21 @@
           </section>
 
           <section id="risma-pengaturan-panel" class="risma-panel panel" hidden>
-            <div class="section-head risma-section-head"><div><p class="eyebrow"><i class="fa-solid fa-sliders"></i> Pengaturan</p><h2>Atur Program Ramadan</h2><p class="muted small">Owner dapat mengatur periode, simulasi, juara, kupon, tim, dan penandatangan PDF.</p></div></div>
-            <section id="risma-owner-period-box" class="risma-owner-control" hidden>
-              <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-regular fa-calendar-days"></i></span><div><h3>Periode RISMA</h3><p id="risma-owner-period-note" class="muted small">Atur periode Ramadan aktif seperti di bot WhatsApp.</p></div></div>
-              <div class="risma-owner-inline"><label>Tahun Hijriah<input id="risma-owner-period-year" type="number" min="1400" max="1600" placeholder="1448"></label><button id="risma-owner-period-create" class="primary" type="button"><i class="fa-solid fa-calendar-plus"></i> Buat periode</button><button id="risma-owner-period-close" class="danger-soft" type="button"><i class="fa-solid fa-calendar-xmark"></i> Tutup periode</button></div>
-              <p id="risma-owner-period-status" class="status"></p>
+            <div class="section-head risma-section-head"><div><p class="eyebrow"><i class="fa-solid fa-sliders"></i> Pengaturan</p><h2>Atur RISMA Game</h2><p class="muted small">Owner mengatur aturan permainan, keamanan, hadiah, dan identitas program.</p></div></div>
+            <section id="risma-manager-password-box" class="risma-owner-control risma-manager-password-box" hidden>
+              <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-solid fa-shield-halved"></i></span><div><h3>Sandi Operasional RISMA</h3><p id="risma-manager-password-note" class="muted small">Sandi ini memberi izin kepada Admin untuk membuka periode dari Beranda. Berbeda dari Sandi Khatam.</p></div></div>
+              <label>Sandi baru (6–64 karakter)<input id="risma-manager-password-input" type="password" minlength="6" maxlength="64" autocomplete="new-password" placeholder="Buat sandi pengelola"></label>
+              <button id="risma-manager-password-save" class="primary compact" type="button"><i class="fa-solid fa-lock"></i> Simpan sandi</button>
+              <p id="risma-manager-password-status" class="status"></p>
             </section>
 
-            <section id="risma-owner-simulation-box" class="risma-owner-control simulation" hidden>
-              <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-solid fa-flask"></i></span><div><h3>Ruang latihan simulasi</h3><p id="risma-owner-simulation-note" class="muted small">Pilih grup khusus latihan. Saat aktif, perintah dan pesan RISMA hanya berjalan di grup ini; grup produksi diblokir.</p></div></div>
-              <div class="risma-simulation-group-row"><label>Grup WhatsApp latihan<select id="risma-simulation-group"><option value="">Memuat daftar grup…</option></select></label><button id="risma-simulation-group-save" class="ghost" type="button"><i class="fa-solid fa-floppy-disk"></i> Simpan grup</button></div>
-              <div class="risma-owner-inline"><label>Tahun simulasi<input id="risma-owner-simulation-year" type="number" min="1400" max="1600" placeholder="1448"></label><button id="risma-simulation-start" class="primary" type="button"><i class="fa-solid fa-play"></i> Mulai latihan</button><button id="risma-simulation-seed" class="ghost" type="button"><i class="fa-solid fa-users"></i> Siapkan peserta</button></div>
-              <div class="risma-simulation-sample">Peserta contoh: Nada, Kayra, Alisa, Irma, Nadia, Putri, Mesa, Aulia, Zaky, Rehan, Dika, Tio, Sogi, Repai, Zola, Putra, Arka, Raka.</div>
-              <div class="actions two"><button id="risma-simulation-reset" class="ghost" type="button"><i class="fa-solid fa-rotate-left"></i> Reset latihan</button><button id="risma-simulation-end" class="danger-soft" type="button"><i class="fa-solid fa-circle-stop"></i> Akhiri latihan</button></div>
-              <p id="risma-owner-simulation-status" class="status"></p>
-            </section>
 
             <section id="risma-intake-board" class="risma-owner-control risma-intake-board">
               <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-solid fa-list-check"></i></span><div><h3>Pendaftaran dari grup</h3><p class="muted small">Pilih grup khusus pendaftaran (boleh berbeda dari grup utama RISMA). Anggota mengisi daftar melalui bot; admin memeriksa lalu mengimpor ke kupon atau master peserta poin.</p></div></div>
               <div class="risma-intake-grid">
                 <article class="risma-intake-card" data-intake-kind="ngaji"><div class="risma-intake-card-head"><strong>Kupon Ngaji</strong><span id="risma-intake-status-ngaji" class="risma-intake-state">Tertutup</span></div><label>Grup pendaftaran<select id="risma-intake-group-ngaji"><option value="">Pilih grup…</option></select></label><div class="risma-intake-actions"><button id="risma-intake-toggle-ngaji" class="ghost compact" type="button">Buka pendaftaran</button><button id="risma-intake-import-ngaji" class="primary compact" type="button">Impor terpilih</button></div><div id="risma-intake-list-ngaji" class="risma-intake-list"></div><p id="risma-intake-message-ngaji" class="status"></p></article>
                 <article class="risma-intake-card" data-intake-kind="jumat"><div class="risma-intake-card-head"><strong>Kupon Jumat</strong><span id="risma-intake-status-jumat" class="risma-intake-state">Tertutup</span></div><label>Grup pendaftaran<select id="risma-intake-group-jumat"><option value="">Pilih grup…</option></select></label><div class="risma-intake-actions"><button id="risma-intake-toggle-jumat" class="ghost compact" type="button">Buka pendaftaran</button><button id="risma-intake-import-jumat" class="primary compact" type="button">Impor terpilih</button></div><div id="risma-intake-list-jumat" class="risma-intake-list"></div><p id="risma-intake-message-jumat" class="status"></p></article>
-                <article class="risma-intake-card" data-intake-kind="poin"><div class="risma-intake-card-head"><strong>Peserta RISMA Poin</strong><span id="risma-intake-status-poin" class="risma-intake-state">Tertutup</span></div><label>Grup pendaftaran<select id="risma-intake-group-poin"><option value="">Pilih grup…</option></select></label><div class="risma-intake-actions"><button id="risma-intake-toggle-poin" class="ghost compact" type="button">Buka pendaftaran</button><button id="risma-intake-import-poin" class="primary compact" type="button">Impor peserta</button></div><div id="risma-intake-list-poin" class="risma-intake-list"></div><p id="risma-intake-message-poin" class="status"></p></article>
+                <article class="risma-intake-card" data-intake-kind="poin"><div class="risma-intake-card-head"><strong>Peserta RISMA Game</strong><span id="risma-intake-status-poin" class="risma-intake-state">Tertutup</span></div><label>Grup pendaftaran<select id="risma-intake-group-poin"><option value="">Pilih grup…</option></select></label><div class="risma-intake-actions"><button id="risma-intake-toggle-poin" class="ghost compact" type="button">Buka pendaftaran</button><button id="risma-intake-import-poin" class="primary compact" type="button">Impor peserta</button></div><div id="risma-intake-list-poin" class="risma-intake-list"></div><p id="risma-intake-message-poin" class="status"></p></article>
               </div>
             </section>
 
@@ -1130,7 +1144,6 @@
           <span class="admin-footer-mark" aria-hidden="true">©</span>
           <span class="admin-footer-text"><span class="admin-footer-name">Pulung Riswanto</span><span class="admin-footer-gen">gen</span><strong class="admin-footer-xyz">xyz</strong></span>
         </div>
-        <a class="admin-install-hub-link" href="./install/">Pusat instalasi PWA</a>
       </footer>
 
     </section>
@@ -1180,7 +1193,7 @@
 
   <dialog id="risma-week-dialog" class="risma-input-dialog">
     <form id="risma-week-form" class="dialog-form risma-week-form">
-      <div class="section-head"><div><p class="eyebrow">RISMA Poin</p><h2 id="risma-week-title">Minggu 1</h2></div><button id="close-risma-week" class="icon-button" type="button">×</button></div>
+      <div class="section-head"><div><p class="eyebrow">RISMA Game</p><h2 id="risma-week-title">Minggu 1</h2></div><button id="close-risma-week" class="icon-button" type="button">×</button></div>
       <input id="risma-week-number" type="hidden">
       <section class="risma-entry-builder">
         <div class="risma-entry-grid">
@@ -1222,8 +1235,8 @@
 
   <dialog id="risma-week-publish-dialog">
     <div class="dialog-form risma-week-publish-form">
-      <div class="section-head"><div><p class="eyebrow"><i class="fa-brands fa-whatsapp"></i> Update RISMA Poin</p><h2>Poin berhasil diperbarui</h2></div></div>
-      <p id="risma-week-publish-message" class="muted">Data Minggu 1 sudah disimpan. Kirim update RISMA Poin terbaru ke grup?</p>
+      <div class="section-head"><div><p class="eyebrow"><i class="fa-brands fa-whatsapp"></i> Update RISMA Game</p><h2>XP berhasil diperbarui</h2></div></div>
+      <p id="risma-week-publish-message" class="muted">Data Minggu 1 sudah disimpan. Kirim update RISMA Game terbaru ke grup?</p>
       <div class="actions two">
         <button id="risma-week-publish-skip" class="ghost" type="button">Gak usah</button>
         <button id="risma-week-publish-send" class="primary" type="button"><i class="fa-brands fa-whatsapp"></i> Kirim ke grup</button>
@@ -1468,9 +1481,9 @@
     </form>
   </dialog>
 
-  <script src="./offline-store.js?v=1.5.56" defer></script>
-  <script src="./pwa.js?v=1.5.56" defer></script>
+  <script src="./offline-store.js?v=1.5.57" defer></script>
+  <script src="./pwa.js?v=1.5.57" defer></script>
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=1.5.56" defer></script>
+  <script src="./admin.js?v=1.5.57" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
-  "version": "1.5.56",
-  "updatedAt": "2026-12-27T23:45:00+07:00",
+  "version": "1.5.57",
+  "updatedAt": "2026-12-28T22:05:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -282,6 +282,12 @@
     "risma-intake-near-duplicate-approval-v1555",
     "risma-intake-group-restricted-commands-v1555",
     "risma-simulation-saved-group-overlap-revalidation-v1555",
-    "risma-simulation-group-isolation-regression-contract-v1556"
+    "risma-simulation-group-isolation-regression-contract-v1556",
+    "risma-game-branding-wa-web-v1557",
+    "compact-collapsible-offline-status-v1557",
+    "risma-operational-password-period-open-v1557",
+    "all-admin-simulation-controls-v1557",
+    "footer-install-hub-link-removed-v1557",
+    "game-leaderboard-podium-theme-v1557"
   ]
 }
