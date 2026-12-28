@@ -1,6 +1,6 @@
 {
-  "version": "1.5.57",
-  "updatedAt": "2026-12-28T22:05:00+07:00",
+  "version": "1.5.58",
+  "updatedAt": "2026-12-28T22:45:00+07:00",
   "uiBase": "PROxyz-SOURCE-20260829-2042",
   "features": [
     "admin-v0.9.3",
@@ -288,6 +288,10 @@
     "risma-operational-password-period-open-v1557",
     "all-admin-simulation-controls-v1557",
     "footer-install-hub-link-removed-v1557",
-    "game-leaderboard-podium-theme-v1557"
+    "game-leaderboard-podium-theme-v1557",
+    "risma-training-group-catalog-timeout-fallback-v1558",
+    "risma-dashboard-nonblocking-group-load-v1558",
+    "risma-training-arena-high-contrast-v1558",
+    "risma-game-leaderboard-theme-specificity-fix-v1558"
   ]
 }

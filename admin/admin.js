@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const ADMIN_BUILD = "1.5.57";
+  const ADMIN_BUILD = "1.5.58";
   const config = window.PROXYZ_ADMIN_CONFIG || {};
 
   async function checkAdminBuild() {
@@ -112,6 +112,8 @@
   // RISMA
   let rismaDetail = null;
   let rismaGroupCatalog = [];
+  let rismaGroupCatalogState = { loading:false, warning:"", live:false };
+  let rismaGroupCatalogRequest = 0;
   let activeRismaTab = "rank";
   let rismaCouponType = "ngaji";
   let rismaWeekDraft = [];
@@ -2697,20 +2699,39 @@
 
   // ---------- RISMA ----------
   async function loadRismaGroupCatalog() {
-    try {
-      const data = await api("/api/groups");
-      rismaGroupCatalog = Array.isArray(data.groups) ? data.groups : [];
-    } catch (error) {
-      console.warn("[RISMA] Katalog grup tidak dapat dimuat:", error?.message || error);
-      rismaGroupCatalog = [];
+    const requestId = ++rismaGroupCatalogRequest;
+    if (!rismaDetail) return;
+    // Hanya Owner yang memilih grup. Admin cukup melihat grup tersimpan; ini
+    // menghindari permintaan katalog yang tidak dibutuhkan dan tidak punya hak.
+    if (rismaDetail.role !== "owner") {
+      const saved = String(rismaDetail.simulationGroupId || "");
+      rismaGroupCatalog = saved ? [{ id:saved, nama:"Grup latihan pilihan Owner", live:false }] : [];
+      rismaGroupCatalogState = { loading:false, warning:"", live:false };
+      renderRismaSimulationControls();
+      return;
     }
+    rismaGroupCatalogState = { loading:true, warning:"", live:false };
+    renderRismaSimulationControls();
+    try {
+      const data = await api("/api/risma/simulation/groups");
+      if (requestId !== rismaGroupCatalogRequest) return;
+      rismaGroupCatalog = Array.isArray(data.groups) ? data.groups : [];
+      rismaGroupCatalogState = { loading:false, warning:String(data.warning || ""), live:Boolean(data.liveCatalogAvailable) };
+    } catch (error) {
+      if (requestId !== rismaGroupCatalogRequest) return;
+      console.warn("[RISMA] Katalog grup latihan tidak dapat dimuat:", error?.message || error);
+      rismaGroupCatalog = [];
+      rismaGroupCatalogState = { loading:false, warning:error?.message || "Daftar grup belum tersedia. Periksa koneksi WhatsApp lalu muat ulang.", live:false };
+    }
+    renderRismaSimulationControls();
   }
 
   async function loadRisma() {
     const data = await api("/api/risma");
     rismaDetail = data.risma;
-    await loadRismaGroupCatalog();
+    // Jangan menahan seluruh dashboard saat Baileys sedang mengambil katalog grup.
     renderRisma();
+    void loadRismaGroupCatalog();
   }
 
   function rismaGroupOptions({ simulation = false, intake = false } = {}) {
@@ -2780,12 +2801,31 @@
     if (count) count.textContent = `${completed}/3`;
   }
 
+  function activePeriodIsSimulation() {
+    return Boolean(rismaDetail?.activePeriod?.isSimulation);
+  }
+
   function renderRismaSimulationControls() {
     const select = $("risma-simulation-group");
     if (!select || !rismaDetail) return;
     const owner = rismaDetail.role === "owner";
     const saved = rismaDetail.simulationGroupId || "";
-    fillRismaGroupSelect(select, saved, rismaGroupOptions({ simulation:true }), "Grup latihan belum dipilih Owner");
+    const options = rismaGroupOptions({ simulation:true });
+    const placeholder = rismaGroupCatalogState.loading
+      ? "Mengambil daftar grup WhatsApp…"
+      : options.length ? "Pilih grup khusus latihan…" : "Grup belum tersedia · muat ulang";
+    fillRismaGroupSelect(select, saved, options, placeholder);
+    const refresh = $("risma-simulation-group-refresh");
+    if (refresh) refresh.disabled = rismaGroupCatalogState.loading || activePeriodIsSimulation();
+    const catalogStatus = $("risma-simulation-group-catalog-status");
+    if (catalogStatus) {
+      catalogStatus.textContent = rismaGroupCatalogState.loading
+        ? "Menghubungkan ke WhatsApp untuk membaca grup yang diikuti bot…"
+        : rismaGroupCatalogState.warning || (options.length
+          ? `${options.length} grup tersedia${rismaGroupCatalogState.live ? " · daftar langsung dari WhatsApp" : " · daftar cadangan tersimpan"}.`
+          : "Belum ada grup yang dapat dipilih. Pastikan bot sudah masuk ke grup latihan, lalu tekan Muat ulang.");
+      catalogStatus.classList.toggle("is-warning", Boolean(rismaGroupCatalogState.warning));
+    }
     const active = Boolean(rismaDetail.activePeriod?.isSimulation);
     select.disabled = active || !owner;
     const saveGroup = $("risma-simulation-group-save");
@@ -2798,7 +2838,7 @@
     const note = $("risma-owner-simulation-note");
     if (note) note.textContent = active
       ? `Latihan aktif. Semua perintah dan publikasi hanya menuju grup latihan. Admin boleh mengulang latihan; grup produksi tetap diblokir.`
-      : saved ? (owner ? "Grup latihan terpilih. Mulai atau ulangi latihan; SOP akan dikirim hanya ke grup ini." : "Grup latihan sudah disiapkan Owner. Anda dapat mulai, mengulang, atau mengakhiri latihan dari sini.")
+      : saved ? (owner ? "Grup latihan terpilih. Mulai atau ulangi latihan; SOP akan dikirim hanya ke grup ini." : "Grup latihan sudah dipilih Owner. Anda dapat memulai atau mengulang latihan tanpa mengubah grup tujuan.")
         : (owner ? "Pilih satu grup WhatsApp khusus latihan terlebih dahulu. Jangan gunakan grup RISMA produksi." : "Owner perlu memilih grup latihan terlebih dahulu sebelum Admin dapat memulai simulasi.");
   }
 
@@ -6730,6 +6770,9 @@ Penghapusan hanya diizinkan jika belum ada transaksi, panen, aktivitas, jadwal, 
   $("risma-simulation-reset").addEventListener("click",()=>rismaSimulationAction("reset"));
   $("risma-simulation-end").addEventListener("click",()=>rismaSimulationAction("end"));
   $("risma-simulation-group-save")?.addEventListener("click",saveRismaSimulationGroup);
+  $("risma-simulation-group-refresh")?.addEventListener("click", () => {
+    void loadRismaGroupCatalog();
+  });
   $("risma-simulation-group")?.addEventListener("change",()=>{
     const active = Boolean(rismaDetail?.activePeriod?.isSimulation);
     const selected = Boolean($("risma-simulation-group")?.value);

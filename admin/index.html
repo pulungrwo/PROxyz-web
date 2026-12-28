@@ -11,14 +11,14 @@
   <link rel="icon" type="image/svg+xml" href="./icons/proxyz-admin.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/proxyz-admin-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/proxyz-admin-180.png">
-  <link rel="manifest" href="./manifest.webmanifest?v=1.5.57">
+  <link rel="manifest" href="./manifest.webmanifest?v=1.5.58">
   <meta name="robots" content="noindex,nofollow">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>Admin PROxyz</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-  <link rel="stylesheet" href="./admin.css?v=1.5.57">
+  <link rel="stylesheet" href="./admin.css?v=1.5.58">
 </head>
 <body>
   <div id="pwa-offline-banner" class="pwa-status-banner pwa-offline-banner" role="status" aria-live="polite" hidden>
@@ -614,7 +614,8 @@
 
           <section id="risma-owner-simulation-box" class="risma-owner-control simulation risma-training-arena">
             <div class="risma-owner-control-head"><span class="risma-pub-icon"><i class="fa-solid fa-gamepad"></i></span><div><p class="eyebrow">TRAINING ARENA</p><h3>Ruang latihan game</h3><p id="risma-owner-simulation-note" class="muted small">Admin dapat memulai atau mengulang latihan. Grup latihan harus dipilih Owner terlebih dahulu.</p></div></div>
-            <div class="risma-simulation-group-row"><label>Grup WhatsApp latihan<select id="risma-simulation-group"><option value="">Memuat daftar grup…</option></select></label><button id="risma-simulation-group-save" class="ghost" type="button"><i class="fa-solid fa-floppy-disk"></i> Simpan grup</button></div>
+            <div class="risma-simulation-group-row"><label>Grup WhatsApp latihan<select id="risma-simulation-group"><option value="">Menyiapkan daftar grup…</option></select></label><button id="risma-simulation-group-refresh" class="ghost" type="button"><i class="fa-solid fa-rotate"></i> Muat ulang</button><button id="risma-simulation-group-save" class="primary" type="button"><i class="fa-solid fa-floppy-disk"></i> Simpan grup</button></div>
+            <p id="risma-simulation-group-catalog-status" class="risma-group-catalog-status" role="status" aria-live="polite">Daftar grup akan dimuat setelah RISMA terbuka.</p>
             <div class="risma-owner-inline"><label>Tahun simulasi<input id="risma-owner-simulation-year" type="number" min="1400" max="1600" placeholder="1448"></label><button id="risma-simulation-start" class="primary" type="button"><i class="fa-solid fa-play"></i> Mulai latihan</button><button id="risma-simulation-seed" class="ghost" type="button"><i class="fa-solid fa-users"></i> Siapkan peserta</button></div>
             <div class="risma-simulation-sample">Roster latihan · Nada, Kayra, Alisa, Irma, Nadia, Putri, Mesa, Aulia, Zaky, Rehan, Dika, Tio, Sogi, Repai, Zola, Putra, Arka, Raka.</div>
             <div class="actions two"><button id="risma-simulation-reset" class="ghost" type="button"><i class="fa-solid fa-rotate-left"></i> Ulangi dari awal</button><button id="risma-simulation-end" class="danger-soft" type="button"><i class="fa-solid fa-circle-stop"></i> Akhiri latihan</button></div>
@@ -1481,9 +1482,9 @@
     </form>
   </dialog>
 
-  <script src="./offline-store.js?v=1.5.57" defer></script>
-  <script src="./pwa.js?v=1.5.57" defer></script>
+  <script src="./offline-store.js?v=1.5.58" defer></script>
+  <script src="./pwa.js?v=1.5.58" defer></script>
   <script src="./config.js?v=242"></script>
-  <script src="./admin.js?v=1.5.57" defer></script>
+  <script src="./admin.js?v=1.5.58" defer></script>
 </body>
 </html>

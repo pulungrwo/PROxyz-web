@@ -2906,3 +2906,59 @@ dialog[id^="risma-"] .icon-button{background:#edf7fd!important;color:#285c7d!imp
 #risma-view .risma-rank-panel .risma-rank-section+.risma-rank-section::before{background:#163e5e;color:#8bdcf0}
 #risma-view .risma-rank-panel .empty-state{background:rgba(231,244,255,.07);color:#c3d7e6;border-color:rgba(194,220,239,.16)}
 @media(max-width:480px){#risma-view .risma-period-launch-fields{grid-template-columns:1fr}#risma-view .risma-period-launch{padding:12px}#risma-view .risma-period-launch-actions{flex-direction:column}#risma-view .risma-training-arena{padding:13px!important}}
+
+
+/* RISMA Game V1.5.58 — high-contrast arena and live group catalogue. */
+#risma-view .risma-owner-control.simulation.risma-training-arena{
+  border:1px solid #2d6689!important;
+  background:radial-gradient(circle at 92% 0,rgba(42,190,226,.20),transparent 34%),radial-gradient(circle at 0 100%,rgba(34,101,183,.22),transparent 42%),linear-gradient(145deg,#07182d 0%,#0d2b49 58%,#10495b 100%)!important;
+  color:#f1f8ff!important;
+  box-shadow:0 16px 36px rgba(5,24,45,.22),inset 0 1px rgba(255,255,255,.045)!important;
+}
+#risma-view .risma-training-arena .risma-owner-control-head h3{color:#fff!important;font-weight:900;letter-spacing:-.025em}
+#risma-view .risma-training-arena .risma-owner-control-head .eyebrow{color:#7ee5f4!important}
+#risma-view .risma-training-arena .risma-owner-control-head .muted,
+#risma-view .risma-training-arena .muted{color:#c8dced!important;opacity:1!important}
+#risma-view .risma-training-arena .risma-pub-icon{background:linear-gradient(145deg,rgba(41,171,220,.26),rgba(35,104,171,.22))!important;border:1px solid rgba(116,218,244,.38)!important;color:#9decf8!important;box-shadow:inset 0 1px rgba(255,255,255,.12)!important}
+#risma-view .risma-training-arena .risma-simulation-group-row label,
+#risma-view .risma-training-arena .risma-owner-inline label{color:#deedf8!important;font-size:11px;font-weight:850}
+#risma-view .risma-training-arena input,
+#risma-view .risma-training-arena select{min-height:43px;border:1px solid #8caec5!important;border-radius:12px!important;background:#f8fbff!important;color:#132f49!important;font-weight:750!important;opacity:1!important}
+#risma-view .risma-training-arena select:disabled{background:#e8f0f6!important;color:#294b64!important;opacity:1!important}
+#risma-view .risma-training-arena select option{background:#fff;color:#132f49}
+#risma-view .risma-training-arena button.ghost{border:1px solid #4b7894!important;background:linear-gradient(145deg,#173e5b,#12324d)!important;color:#e6f6ff!important;box-shadow:inset 0 1px rgba(255,255,255,.07)!important}
+#risma-view .risma-training-arena button.primary{border:1px solid #64c7e5!important;background:linear-gradient(135deg,#168bd0,#1260a5)!important;color:#fff!important;box-shadow:0 7px 18px rgba(0,111,181,.24),inset 0 1px rgba(255,255,255,.2)!important}
+#risma-view .risma-training-arena button.danger-soft{border:1px solid #875b67!important;background:linear-gradient(145deg,#4c2a3a,#3b2635)!important;color:#ffdce2!important}
+#risma-view .risma-training-arena button:disabled{opacity:.62!important;filter:saturate(.72)}
+#risma-view .risma-training-arena .risma-simulation-sample{border:1px solid rgba(116,212,239,.28)!important;border-radius:12px;background:rgba(4,18,35,.48)!important;color:#d6edf9!important;font-size:10px;line-height:1.65;opacity:1!important}
+#risma-view .risma-training-arena .risma-group-catalog-status{margin:0;padding:8px 10px;border:1px solid rgba(120,203,229,.22);border-radius:10px;background:rgba(4,18,35,.28);color:#c9e2f1;font-size:10px;line-height:1.5}
+#risma-view .risma-training-arena .risma-group-catalog-status.is-warning{border-color:rgba(247,190,91,.38);background:rgba(105,67,20,.25);color:#ffe2a8}
+#risma-view .risma-training-arena .status{color:#d8edf8!important}
+#risma-view .risma-simulation-group-row{grid-template-columns:minmax(0,1fr) auto auto!important;align-items:end}
+#risma-view .risma-simulation-group-row button{min-height:43px;white-space:nowrap}
+#risma-view .risma-rank-panel.panel{
+  border:1px solid #254d70!important;
+  background:radial-gradient(circle at 100% 0,rgba(46,174,218,.19),transparent 36%),radial-gradient(circle at 0 100%,rgba(34,92,161,.16),transparent 42%),linear-gradient(145deg,#0b1b32 0%,#122f4d 58%,#153e5a 100%)!important;
+  color:#f1f8ff!important;
+  box-shadow:0 16px 34px rgba(8,33,57,.18)!important;
+}
+#risma-view .risma-rank-panel .risma-rank-headline .eyebrow{color:#85e2f1!important}
+#risma-view .risma-rank-panel .risma-rank-headline h2{color:#fff!important}
+#risma-view .risma-rank-panel .risma-rank-headline .muted{color:#c7d9e8!important}
+#risma-view .risma-rank-panel .risma-rank-title span{color:#9bc5df!important}
+#risma-view .risma-rank-panel .risma-rank-title strong{color:#f7fbff!important}
+#risma-view .risma-rank-panel .risma-count-pill{background:rgba(215,239,255,.12)!important;color:#e9f7ff!important;border-color:rgba(191,224,247,.24)!important}
+#risma-view .risma-rank-panel .risma-rank-card{background:rgba(239,248,255,.075)!important;border-color:rgba(193,223,243,.22)!important}
+#risma-view .risma-rank-panel .risma-rank-info strong{color:#fff!important}
+#risma-view .risma-rank-panel .risma-rank-info>span{color:#c6dbea!important}
+#risma-view .risma-rank-panel .risma-rank-number{background:rgba(208,232,247,.13)!important;color:#f0f8ff!important;border-color:rgba(190,224,245,.25)!important}
+#risma-view .risma-rank-panel .risma-rank-points{background:rgba(245,197,91,.16)!important;color:#ffe6ad!important;border-color:rgba(245,197,91,.26)!important}
+#risma-view .risma-rank-panel .risma-rank-section+.risma-rank-section{border-color:rgba(196,223,241,.2)!important}
+#risma-view .risma-rank-panel .risma-rank-section+.risma-rank-section::before{background:#153e5e!important;color:#9be8f4!important}
+#risma-view .risma-rank-panel .empty-state{background:rgba(231,244,255,.075)!important;color:#d1e5f2!important;border-color:rgba(194,220,239,.2)!important}
+@media(max-width:560px){
+  #risma-view .risma-simulation-group-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  #risma-view .risma-simulation-group-row label{grid-column:1/-1}
+  #risma-view .risma-simulation-group-row button{width:100%}
+}
+@media(max-width:380px){#risma-view .risma-simulation-group-row{grid-template-columns:1fr!important}}
