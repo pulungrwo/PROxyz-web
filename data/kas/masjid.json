@@ -5,12 +5,77 @@
   "status": "aktif",
   "saldo": {
     "awal": 0,
-    "masuk": 35538000,
-    "keluar": 32261000,
-    "akhir": 3277000
+    "masuk": 35668500,
+    "keluar": 32361000,
+    "akhir": 3307500
   },
-  "jumlahTransaksi": 211,
+  "jumlahTransaksi": 216,
   "transactions": [
+    {
+      "id": "masjid-270101-005",
+      "nomor": "218",
+      "tanggal": 1798782787438,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 22 Januari 2027",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
+    {
+      "id": "masjid-270101-004",
+      "nomor": "217",
+      "tanggal": 1798782786468,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 15 Januari 2027",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
+    {
+      "id": "masjid-270101-003",
+      "nomor": "216",
+      "tanggal": 1798782785308,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 8 Januari 2027",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
+    {
+      "id": "masjid-270101-002",
+      "nomor": "215",
+      "tanggal": 1798782784259,
+      "jenis": "keluar",
+      "kategori": "honor & jasa",
+      "kategoriNama": "Honor & Jasa",
+      "keterangan": "Marbot",
+      "catatan": "Periode pembayaran: 1 Januari 2027",
+      "nominal": 25000,
+      "label": [],
+      "bukti": []
+    },
+    {
+      "id": "masjid-270101-001",
+      "nomor": "214",
+      "tanggal": 1798782751000,
+      "jenis": "masuk",
+      "kategori": "infak",
+      "kategoriNama": "Infak",
+      "keterangan": "Infak Jumat",
+      "catatan": "",
+      "nominal": 130500,
+      "label": [],
+      "bukti": []
+    },
     {
       "id": "masjid-261225-001",
       "nomor": "213",
@@ -3150,5 +3215,5 @@
       "bukti": []
     }
   ],
-  "updatedAt": 1798199055663
+  "updatedAt": 1798782787862
 }
