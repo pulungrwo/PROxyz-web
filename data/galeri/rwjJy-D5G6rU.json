@@ -3,8 +3,21 @@
   "token": "rwjJy-D5G6rU",
   "galleryId": "tb",
   "galleryName": "Tanjung Bulan Squad",
-  "updatedAt": 1798853041474,
+  "updatedAt": 1798853286862,
   "photos": [
+    {
+      "id": "FOTO434",
+      "nomor": 434,
+      "batchId": "batch21",
+      "caption": "resepsi agustusan 2026",
+      "uploaderName": "Pulung Riswanto",
+      "originGroupName": "PROxyz web",
+      "publicUrl": "https://media.pulungriswanto.my.id/galeri/rwjJy-D5G6rU/2026/08/FOTO434.jpg",
+      "mimeType": "image/jpeg",
+      "width": 1350,
+      "height": 1800,
+      "createdAt": 1787720400000
+    },
     {
       "id": "FOTO433",
       "nomor": 433,
