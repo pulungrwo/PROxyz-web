@@ -3,7 +3,7 @@
   "token": "rwjJy-D5G6rU",
   "galleryId": "tb",
   "galleryName": "Tanjung Bulan Squad",
-  "updatedAt": 1798852243601,
+  "updatedAt": 1798852527740,
   "photos": [
     {
       "id": "FOTO302",
@@ -279,19 +279,6 @@
       "createdAt": 1787634000000
     },
     {
-      "id": "FOTO396",
-      "nomor": 396,
-      "batchId": "batch18",
-      "caption": "lomba agustusan 2026",
-      "uploaderName": "Pulung Riswanto",
-      "originGroupName": "PROxyz web",
-      "publicUrl": "https://media.pulungriswanto.my.id/galeri/rwjJy-D5G6rU/2026/08/FOTO396.jpg",
-      "mimeType": "image/jpeg",
-      "width": 1013,
-      "height": 1800,
-      "createdAt": 1787634000000
-    },
-    {
       "id": "FOTO395",
       "nomor": 395,
       "batchId": "batch18",
@@ -299,32 +286,6 @@
       "uploaderName": "Pulung Riswanto",
       "originGroupName": "PROxyz web",
       "publicUrl": "https://media.pulungriswanto.my.id/galeri/rwjJy-D5G6rU/2026/08/FOTO395.jpg",
-      "mimeType": "image/jpeg",
-      "width": 1013,
-      "height": 1800,
-      "createdAt": 1787634000000
-    },
-    {
-      "id": "FOTO395",
-      "nomor": 395,
-      "batchId": "batch18",
-      "caption": "lomba agustusan 2026",
-      "uploaderName": "Pulung Riswanto",
-      "originGroupName": "PROxyz web",
-      "publicUrl": "https://media.pulungriswanto.my.id/galeri/rwjJy-D5G6rU/2026/08/FOTO395.jpg",
-      "mimeType": "image/jpeg",
-      "width": 1013,
-      "height": 1800,
-      "createdAt": 1787634000000
-    },
-    {
-      "id": "FOTO394",
-      "nomor": 394,
-      "batchId": "batch18",
-      "caption": "lomba agustusan 2026",
-      "uploaderName": "Pulung Riswanto",
-      "originGroupName": "PROxyz web",
-      "publicUrl": "https://media.pulungriswanto.my.id/galeri/rwjJy-D5G6rU/2026/08/FOTO394.jpg",
       "mimeType": "image/jpeg",
       "width": 1013,
       "height": 1800,
